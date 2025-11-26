@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volume 2B: Advanced ML Algorithms - Interactive Textbook</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .content-wrapper { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+        .sidebar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .sidebar h3 { color: #f5576c; margin-bottom: 15px; border-bottom: 2px solid #f5576c; padding-bottom: 10px; font-size: 0.95em; }
+        .sidebar ul { list-style: none; }
+        .sidebar li { margin: 8px 0; }
+        .sidebar a { color: #f5576c; text-decoration: none; padding: 8px 12px; display: block; border-radius: 5px; transition: all 0.3s; font-size: 0.9em; }
+        .sidebar a:hover { background: #f0f0f0; padding-left: 20px; }
+        .main-content { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .section { margin-bottom: 40px; }
+        .section h2 { color: #f5576c; font-size: 2em; margin-bottom: 20px; border-left: 5px solid #f5576c; padding-left: 15px; }
+        .section h3 { color: #d84315; font-size: 1.5em; margin-top: 25px; margin-bottom: 15px; }
+        .context-box { background: linear-gradient(135deg, #ffe5ec 0%, #fff0f3 100%); border-left: 5px solid #f5576c; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .theory-box { background: #f5f5f5; border: 2px solid #d84315; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .code-block { background: #2d2d2d; color: #f8f8f2; padding: 20px; border-radius: 5px; overflow-x: auto; margin: 20px 0; font-family: 'Courier New', monospace; font-size: 0.9em; line-height: 1.4; }
+        .resources-box { background: #e3f2fd; border-left: 5px solid #2196f3; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .resource-item { background: white; padding: 12px; margin: 10px 0; border-radius: 5px; border-left: 3px solid #2196f3; }
+        .resource-type { display: inline-block; padding: 3px 8px; border-radius: 3px; font-size: 0.8em; font-weight: bold; margin-right: 8px; }
+        .resource-type.video { background: #ffcdd2; color: #c62828; }
+        .resource-type.website { background: #bbdefb; color: #0d47a1; }
+        .resource-type.tutorial { background: #c8e6c9; color: #1b5e20; }
+        .resource-type.documentation { background: #fff9c4; color: #f57f17; }
+        .exercise { background: #fff3e0; border-left: 5px solid #ff9800; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .quiz { background: #e8f5e9; border-left: 5px solid #4caf50; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .challenge { background: #fce4ec; border-left: 5px solid #e91e63; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .difficulty { display: inline-block; padding: 5px 10px; border-radius: 20px; font-size: 0.9em; font-weight: bold; margin: 10px 0; }
+        .difficulty.easy { background: #c8e6c9; color: #2e7d32; }
+        .difficulty.medium { background: #ffe0b2; color: #e65100; }
+        .difficulty.hard { background: #ffccbc; color: #d84315; }
+        .button { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 1em; transition: all 0.3s; margin: 10px 5px 10px 0; }
+        .button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4); }
+        .diagram { background: #f5f5f5; padding: 20px; margin: 20px 0; border: 1px solid #ddd; border-radius: 5px; font-family: monospace; white-space: pre; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        table th { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 12px; text-align: left; }
+        table td { padding: 12px; border-bottom: 1px solid #ddd; }
+        table tr:hover { background: #f5f5f5; }
+        footer { text-align: center; color: white; margin-top: 40px; padding: 20px; }
+        @media (max-width: 768px) { .content-wrapper { grid-template-columns: 1fr; } .sidebar { position: static; } header h1 { font-size: 1.8em; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏆 Volume 2B: Advanced ML Algorithms</h1>
+            <p>Ensemble Methods | Clustering | Dimensionality Reduction | Hyperparameter Tuning | Model Optimization</p>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="sidebar">
+                <h3>📖 Contents</h3>
+                <ul>
+                    <li><a href="#intro">Introduction</a></li>
+                    <li><a href="#chapter1">Chapter 1: Ensemble Methods</a></li>
+                    <li><a href="#section1-1">1.1 Random Forest</a></li>
+                    <li><a href="#section1-2">1.2 Gradient Boosting</a></li>
+                    <li><a href="#section1-3">1.3 Stacking</a></li>
+                    <li><a href="#chapter2">Chapter 2: Clustering</a></li>
+                    <li><a href="#section2-1">2.1 K-Means</a></li>
+                    <li><a href="#section2-2">2.2 DBSCAN</a></li>
+                    <li><a href="#section2-3">2.3 Hierarchical</a></li>
+                    <li><a href="#chapter3">Chapter 3: Optimization</a></li>
+                    <li><a href="#section3-1">3.1 Feature Importance</a></li>
+                    <li><a href="#section3-2">3.2 Hyperparameter Tuning</a></li>
+                    <li><a href="#section3-3">3.3 Model Evaluation</a></li>
+                    <li><a href="#resources">Resources</a></li>
+                </ul>
+            </div>
+
+            <div class="main-content">
+
+                <div id="intro" class="section">
+                    <h2>Introduction to Volume 2B</h2>
+                    <div class="context-box">
+                        <strong>🎯 Learning Objectives:</strong>
+                        <ul>
+                            <li>Master ensemble methods for superior performance</li>
+                            <li>Learn unsupervised learning (clustering)</li>
+                            <li>Reduce dimensionality efficiently</li>
+                            <li>Tune hyperparameters systematically</li>
+                            <li>Compare and select best models</li>
+                            <li>Build production-ready systems</li>
+                        </ul>
+                    </div>
+                    <p><strong>Duration:</strong> 6 weeks | <strong>Hours:</strong> 140+ | <strong>Prerequisites:</strong> Volume 2A (ML Basics)</p>
+                </div>
+
+                <div id="chapter1" class="section">
+                    <h2>📚 CHAPTER 1: Ensemble Methods</h2>
+
+                    <div id="section1-1">
+                        <h3>1.1 Random Forest: Ensemble of Decision Trees</h3>
+                        <div class="theory-box">
+                            <strong>📌 Ensemble Learning:</strong>
+                            <p>Combine multiple weak learners into one strong predictor. Often outperforms individual models dramatically.</p>
+                        </div>
+
+                        <h4>Random Forest Implementation</h4>
+                        <div class="code-block"><code><span style="color: #75715e;"># Random Forest: Ensemble of Decision Trees</span>
+<span style="color: #ff79c6;">from</span> sklearn.ensemble <span style="color: #ff79c6;">import</span> RandomForestClassifier, RandomForestRegressor
+
+<span style="color: #75715e;"># Classification</span>
+rf_clf = RandomForestClassifier(
+    n_estimators=100,           <span style="color: #75715e;"># Number of trees</span>
+    max_depth=10,               <span style="color: #75715e;"># Tree depth</span>
+    min_samples_split=5,
+    min_samples_leaf=2,
+    random_state=42,
+    n_jobs=-1                   <span style="color: #75715e;"># Use all CPU cores</span>
+)
+
+rf_clf.fit(X_train, y_train)
+y_pred = rf_clf.predict(X_test)
+
+<span style="color: #75715e;"># Feature importance</span>
+importances = rf_clf.feature_importances_
+feature_names = X.columns[np.argsort(importances)[-10:]]
+
+<span style="color: #75715e;"># Get probability predictions</span>
+y_proba = rf_clf.predict_proba(X_test)
+
+<span style="color: #75715e;"># Regression</span>
+rf_reg = RandomForestRegressor(n_estimators=100)
+rf_reg.fit(X_train, y_train)
+                        </code></div>
+
+                        <div class="resources-box">
+                            <h4>📚 Learn More: Ensemble Methods</h4>
+                            <div class="resource-item">
+                                <span class="resource-type documentation">Documentation</span>
+                                <strong>Scikit-Learn Ensemble Methods</strong>
+                                <a href="https://scikit-learn.org/stable/modules/ensemble.html" target="_blank">https://scikit-learn.org/stable/modules/ensemble.html</a>
+                            </div>
+                            <div class="resource-item">
+                                <span class="resource-type video">Video</span>
+                                <strong>YouTube: Ensemble Methods Explained</strong>
+                                <a href="https://www.youtube.com/results?search_query=ensemble+methods+machine+learning" target="_blank">Search: ensemble methods machine learning</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="section1-2">
+                        <h3>1.2 Gradient Boosting: Sequential Tree Building</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># Gradient Boosting: Build trees sequentially</span>
+<span style="color: #ff79c6;">from</span> sklearn.ensemble <span style="color: #ff79c6;">import</span> GradientBoostingClassifier
+
+gb_clf = GradientBoostingClassifier(
+    n_estimators=100,
+    learning_rate=0.1,          <span style="color: #75715e;"># Shrinkage</span>
+    max_depth=3,
+    subsample=0.8,              <span style="color: #75715e;"># Stochastic boosting</span>
+    random_state=42
+)
+
+gb_clf.fit(X_train, y_train)
+
+<span style="color: #75715e;"># XGBoost (much faster)</span>
+<span style="color: #ff79c6;">import</span> xgboost <span style="color: #ff79c6;">as</span> xgb
+
+xgb_clf = xgb.XGBClassifier(
+    n_estimators=100,
+    learning_rate=0.1,
+    max_depth=5,
+    gpu_id=0,                   <span style="color: #75715e;"># GPU acceleration</span>
+    random_state=42
+)
+
+<span style="color: #75715e;"># LightGBM (fastest)</span>
+<span style="color: #ff79c6;">import</span> lightgbm <span style="color: #ff79c6;">as</span> lgb
+
+lgb_clf = lgb.LGBMClassifier(n_estimators=100)
+                        </code></div>
+
+                        <div class="challenge">
+                            <h4>💡 Challenge 1.2.1: Boosting Comparison</h4>
+                            <span class="difficulty medium">⭐⭐⭐ Medium | 40 min</span>
+                            <p><strong>Compare on dataset:</strong></p>
+                            <ul>
+                                <li>Gradient Boosting</li>
+                                <li>XGBoost</li>
+                                <li>LightGBM</li>
+                                <li>Random Forest</li>
+                            </ul>
+                            <button class="button" onclick="alert('Compare speed, accuracy, and feature importance')">Get Hint</button>
+                        </div>
+                    </div>
+
+                    <div id="section1-3">
+                        <h3>1.3 Stacking: Meta-Learning</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># Stacking: Ensemble of Ensembles</span>
+<span style="color: #ff79c6;">from</span> sklearn.ensemble <span style="color: #ff79c6;">import</span> StackingClassifier
+<span style="color: #ff79c6;">from</span> sklearn.linear_model <span style="color: #ff79c6;">import</span> LogisticRegression
+<span style="color: #ff79c6;">from</span> sklearn.svm <span style="color: #ff79c6;">import</span> SVC
+<span style="color: #ff79c6;">from</span> sklearn.tree <span style="color: #ff79c6;">import</span> DecisionTreeClassifier
+
+<span style="color: #75715e;"># Level 0: Base learners</span>
+base_learners = [
+    ('lr', LogisticRegression()),
+    ('svm', SVC(probability=True)),
+    ('dt', DecisionTreeClassifier())
+]
+
+<span style="color: #75715e;"># Level 1: Meta-learner</span>
+stacking = StackingClassifier(
+    estimators=base_learners,
+    final_estimator=LogisticRegression()
+)
+
+stacking.fit(X_train, y_train)
+y_pred = stacking.predict(X_test)
+                        </code></div>
+                    </div>
+
+                </div>
+
+                <div id="chapter2" class="section">
+                    <h2>📚 CHAPTER 2: Unsupervised Learning - Clustering</h2>
+
+                    <div id="section2-1">
+                        <h3>2.1 K-Means Clustering</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># K-Means: Partition data into k clusters</span>
+<span style="color: #ff79c6;">from</span> sklearn.cluster <span style="color: #ff79c6;">import</span> KMeans
+<span style="color: #ff79c6;">from</span> sklearn.metrics <span style="color: #ff79c6;">import</span> silhouette_score
+
+<span style="color: #75715e;"># Find optimal k</span>
+inertias = []
+silhouette_scores = []
+k_range = <span style="color: #a6e22e;">range</span>(2, 11)
+
+<span style="color: #ff79c6;">for</span> k <span style="color: #ff79c6;">in</span> k_range:
+    kmeans = KMeans(n_clusters=k, random_state=42)
+    kmeans.fit(X_scaled)
+    inertias.append(kmeans.inertia_)
+    silhouette_scores.append(silhouette_score(X_scaled, kmeans.labels_))
+
+<span style="color: #75715e;"># Use elbow method or silhouette score</span>
+optimal_k = k_range[np.argmax(silhouette_scores)]
+
+<span style="color: #75715e;"># Fit final model</span>
+kmeans = KMeans(n_clusters=optimal_k, random_state=42)
+clusters = kmeans.fit_predict(X_scaled)
+
+<span style="color: #75715e;"># Inertia: Sum of squared distances to centers</span>
+<span style="color: #75715e;"># Silhouette: Measure of cluster separation (-1 to 1)</span>
+                        </code></div>
+
+                        <div class="quiz">
+                            <h4>🧪 Quiz 2.1: K-Means</h4>
+                            <div class="quiz-question">
+                                <strong>What does higher silhouette score mean?</strong>
+                                <input type="radio" name="q1"> A) Points are far from cluster center<br/>
+                                <input type="radio" name="q1"> B) Points are well-separated from other clusters<br/>
+                                <input type="radio" name="q1"> C) Clusters overlap significantly<br/>
+                                <input type="radio" name="q1"> D) K was chosen randomly
+                            </div>
+                            <button class="button" onclick="alert('Answer: B) Score of 1 means perfect clusters, -1 means overlapping')">Check</button>
+                        </div>
+                    </div>
+
+                    <div id="section2-2">
+                        <h3>2.2 DBSCAN: Density-Based Clustering</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># DBSCAN: Density-based spatial clustering</span>
+<span style="color: #ff79c6;">from</span> sklearn.cluster <span style="color: #ff79c6;">import</span> DBSCAN
+<span style="color: #ff79c6;">from</span> sklearn.neighbors <span style="color: #ff79c6;">import</span> NearestNeighbors
+
+<span style="color: #75715e;"># Find optimal eps</span>
+neighbors = NearestNeighbors(n_neighbors=5)
+neighbors_fit = neighbors.fit(X_scaled)
+distances, indices = neighbors_fit.kneighbors(X_scaled)
+distances = np.sort(distances[:, -1], axis=0)
+
+<span style="color: #75715e;"># Fit DBSCAN</span>
+dbscan = DBSCAN(eps=0.5, min_samples=5)
+clusters = dbscan.fit_predict(X_scaled)
+
+<span style="color: #75715e;"># Labels: -1 = noise/outliers, others = cluster ID</span>
+n_clusters = len(set(clusters)) - (1 <span style="color: #ff79c6;">if</span> -1 <span style="color: #ff79c6;">in</span> clusters <span style="color: #ff79c6;">else</span> 0)
+print(f"Number of clusters: {n_clusters}")
+print(f"Noise points: {list(clusters).count(-1)}")
+                        </code></div>
+                    </div>
+
+                    <div id="section2-3">
+                        <h3>2.3 Dimensionality Reduction: PCA, t-SNE, UMAP</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># PCA: Principal Component Analysis</span>
+<span style="color: #ff79c6;">from</span> sklearn.decomposition <span style="color: #ff79c6;">import</span> PCA
+
+<span style="color: #75715e;"># Reduce to 2D for visualization</span>
+pca = PCA(n_components=2)
+X_pca = pca.fit_transform(X_scaled)
+
+<span style="color: #75715e;"># Explained variance</span>
+print(f"Variance explained: {pca.explained_variance_ratio_}")
+print(f"Total: {sum(pca.explained_variance_ratio_):.2%}")
+
+<span style="color: #75715e;"># Find number of components for 95% variance</span>
+pca = PCA(n_components=0.95)
+X_pca = pca.fit_transform(X_scaled)
+print(f"Components needed: {pca.n_components_}")
+
+<span style="color: #75715e;"># t-SNE: Nonlinear reduction (slow but beautiful)</span>
+<span style="color: #ff79c6;">from</span> sklearn.manifold <span style="color: #ff79c6;">import</span> TSNE
+
+tsne = TSNE(n_components=2, perplexity=30, random_state=42)
+X_tsne = tsne.fit_transform(X_scaled)
+
+<span style="color: #75715e;"># UMAP: Faster, better for large data</span>
+<span style="color: #ff79c6;">import</span> umap
+
+umap_reducer = umap.UMAP(n_components=2)
+X_umap = umap_reducer.fit_transform(X_scaled)
+                        </code></div>
+
+                        <div class="resources-box">
+                            <h4>📚 Learn More: Clustering & Reduction</h4>
+                            <div class="resource-item">
+                                <span class="resource-type tutorial">Tutorial</span>
+                                <strong>Kaggle: Unsupervised Learning</strong>
+                                <a href="https://www.kaggle.com/learn/unsupervised-learning" target="_blank">https://www.kaggle.com/learn/unsupervised-learning</a>
+                            </div>
+                            <div class="resource-item">
+                                <span class="resource-type video">Video</span>
+                                <strong>YouTube: Dimensionality Reduction</strong>
+                                <a href="https://www.youtube.com/results?search_query=dimensionality+reduction+pca+tsne" target="_blank">Search: dimensionality reduction pca tsne</a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="chapter3" class="section">
+                    <h2>📚 CHAPTER 3: Model Optimization & Tuning</h2>
+
+                    <div id="section3-1">
+                        <h3>3.1 Feature Importance & Selection</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># Method 1: Tree-based importance</span>
+rf = RandomForestClassifier(n_estimators=100)
+rf.fit(X_train, y_train)
+importances = rf.feature_importances_
+
+<span style="color: #75715e;"># Method 2: Permutation importance</span>
+<span style="color: #ff79c6;">from</span> sklearn.inspection <span style="color: #ff79c6;">import</span> permutation_importance
+
+perm_importance = permutation_importance(rf, X_test, y_test, n_repeats=10)
+
+<span style="color: #75715e;"># Method 3: SHAP (advanced)</span>
+<span style="color: #ff79c6;">import</span> shap
+
+explainer = shap.TreeExplainer(rf)
+shap_values = explainer.shap_values(X_test)
+
+<span style="color: #75715e;"># Select top features</span>
+top_n = 10
+top_features = np.argsort(importances)[-top_n:]
+X_selected = X[:, top_features]
+                        </code></div>
+                    </div>
+
+                    <div id="section3-2">
+                        <h3>3.2 Hyperparameter Tuning: Grid, Random, Bayesian</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># Grid Search: Try all combinations</span>
+<span style="color: #ff79c6;">from</span> sklearn.model_selection <span style="color: #ff79c6;">import</span> GridSearchCV
+
+params = {
+    'n_estimators': [50, 100, 200],
+    'max_depth': [5, 10, 15],
+    'min_samples_split': [2, 5, 10]
+}
+
+grid_search = GridSearchCV(
+    RandomForestClassifier(),
+    params,
+    cv=5,
+    n_jobs=-1
+)
+grid_search.fit(X_train, y_train)
+
+print(f"Best params: {grid_search.best_params_}")
+print(f"Best score: {grid_search.best_score_}")
+
+<span style="color: #75715e;"># Random Search: Random sampling</span>
+<span style="color: #ff79c6;">from</span> sklearn.model_selection <span style="color: #ff79c6;">import</span> RandomizedSearchCV
+
+random_search = RandomizedSearchCV(
+    RandomForestClassifier(),
+    params,
+    n_iter=10,
+    cv=5,
+    random_state=42
+)
+
+<span style="color: #75715e;"># Bayesian Optimization (faster)</span>
+<span style="color: #ff79c6;">from</span> skopt <span style="color: #ff79c6;">import</span> BayesSearchCV
+
+bayes_search = BayesSearchCV(
+    RandomForestClassifier(),
+    {<span style="color: #e6db74;">'n_estimators'</span>: (50, 200)},
+    n_iter=10,
+    cv=5
+)
+                        </code></div>
+
+                        <div class="challenge">
+                            <h4>💡 Challenge 3.2.1: Hyperparameter Tuning</h4>
+                            <span class="difficulty hard">⭐⭐⭐⭐⭐ Hard | 60 min</span>
+                            <p><strong>Full tuning pipeline:</strong></p>
+                            <ul>
+                                <li>Grid search for initial range</li>
+                                <li>Random search for refinement</li>
+                                <li>Cross-validation monitoring</li>
+                                <li>Final evaluation</li>
+                            </ul>
+                            <button class="button" onclick="alert('Tip: Use learning_curve() to diagnose bias/variance')">Get Hint</button>
+                        </div>
+                    </div>
+
+                    <div id="section3-3">
+                        <h3>3.3 Model Comparison & Selection</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># Compare multiple models</span>
+<span style="color: #ff79c6;">from</span> sklearn.ensemble <span style="color: #ff79c6;">import</span> RandomForestClassifier, GradientBoostingClassifier
+<span style="color: #ff79c6;">from</span> sklearn.svm <span style="color: #ff79c6;">import</span> SVC
+<span style="color: #ff79c6;">from</span> sklearn.linear_model <span style="color: #ff79c6;">import</span> LogisticRegression
+
+models = {
+    'Logistic Regression': LogisticRegression(),
+    'Random Forest': RandomForestClassifier(n_estimators=100),
+    'Gradient Boosting': GradientBoostingClassifier(n_estimators=100),
+    'SVM': SVC(kernel='rbf')
+}
+
+<span style="color: #75715e;"># Cross-validate all models</span>
+<span style="color: #ff79c6;">from</span> sklearn.model_selection <span style="color: #ff79c6;">import</span> cross_validate
+
+results = {}
+<span style="color: #ff79c6;">for</span> name, model <span style="color: #ff79c6;">in</span> models.items():
+    cv_results = cross_validate(
+        model, X_train, y_train,
+        cv=5,
+        scoring=['accuracy', 'precision', 'recall', 'f1']
+    )
+    results[name] = cv_results
+
+<span style="color: #75715e;"># Print comparison</span>
+<span style="color: #ff79c6;">for</span> name <span style="color: #ff79c6;">in</span> results:
+    print(f"{name}: {results[name]['test_accuracy'].mean():.3f}")
+                        </code></div>
+
+                        <div class="resources-box">
+                            <h4>📚 Learn More: Model Selection</h4>
+                            <div class="resource-item">
+                                <span class="resource-type website">Website</span>
+                                <strong>Scikit-Learn Model Selection</strong>
+                                <a href="https://scikit-learn.org/stable/modules/model_selection.html" target="_blank">https://scikit-learn.org/stable/modules/model_selection.html</a>
+                            </div>
+                            <div class="resource-item">
+                                <span class="resource-type video">Video</span>
+                                <strong>YouTube: Hyperparameter Tuning</strong>
+                                <a href="https://www.youtube.com/results?search_query=hyperparameter+tuning+grid+search" target="_blank">Search: hyperparameter tuning grid search</a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="resources" class="section">
+                    <h2>📚 Complete Resource Library</h2>
+
+                    <div class="resources-box">
+                        <h3>🌐 Essential Resources</h3>
+
+                        <div class="resource-item">
+                            <span class="resource-type documentation">Documentation</span>
+                            <strong>Scikit-Learn Ensemble Methods</strong>
+                            <a href="https://scikit-learn.org/stable/modules/ensemble.html" target="_blank">https://scikit-learn.org/stable/modules/ensemble.html</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type website">Website</span>
+                            <strong>XGBoost Documentation</strong>
+                            <a href="https://xgboost.readthedocs.io/" target="_blank">https://xgboost.readthedocs.io/</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type tutorial">Tutorial</span>
+                            <strong>Kaggle Competitions Guide</strong>
+                            <a href="https://www.kaggle.com/c/titanic" target="_blank">https://www.kaggle.com/competitions (Start with Titanic)</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type video">Video</span>
+                            <strong>YouTube: Advanced ML Series</strong>
+                            <a href="https://www.youtube.com/results?search_query=advanced+machine+learning+algorithms" target="_blank">Search: advanced machine learning algorithms</a>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="challenge" style="background: linear-gradient(135deg, #ffe5ec 0%, #fff0f3 100%); border: none;">
+                    <h2 style="color: #d84315; border-left-color: #d84315;">🎮 Capstone: Kaggle Competition</h2>
+                    <p><strong>Win-ready competition project:</strong></p>
+                    <ul>
+                        <li>Choose real Kaggle competition</li>
+                        <li>Feature engineering + selection</li>
+                        <li>Build 5+ different models</li>
+                        <li>Ensemble stacking</li>
+                        <li>Hyperparameter tuning</li>
+                        <li>Cross-validation validation</li>
+                        <li>Final submission & leaderboard ranking</li>
+                    </ul>
+                    <button class="button" onclick="alert('Recommended: Start with Titanic, then try Housing or Customer Churn')">Get Started</button>
+                </div>
+
+            </div>
+
+        </div>
+
+        <footer>
+            <p>🏆 Volume 2B: Advanced ML Algorithms | Interactive Textbook</p>
+            <p>© 2025 | All Rights Reserved</p>
+        </footer>
+    </div>
+</body>
+</html>

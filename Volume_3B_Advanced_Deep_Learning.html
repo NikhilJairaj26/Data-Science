@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Volume 3B: Advanced Deep Learning - Interactive Textbook</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #9c27b0 0%, #e91e63 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        header {
+            background: linear-gradient(135deg, #9c27b0 0%, #e91e63 100%);
+            color: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        header p { font-size: 1.05rem; }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 20px;
+        }
+
+        .sidebar {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+            font-size: 0.9rem;
+        }
+        .sidebar h3 {
+            color: #9c27b0;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #9c27b0;
+            padding-bottom: 8px;
+            font-size: 0.95rem;
+        }
+        .sidebar ul { list-style: none; }
+        .sidebar li { margin: 5px 0; }
+        .sidebar a {
+            color: #9c27b0;
+            text-decoration: none;
+            padding: 5px 10px;
+            display: block;
+            border-radius: 5px;
+            transition: all 0.2s;
+        }
+        .sidebar a:hover {
+            background: #fce4ec;
+            padding-left: 18px;
+        }
+
+        .main-content {
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .section { margin-bottom: 40px; }
+        .section h2 {
+            color: #9c27b0;
+            font-size: 2rem;
+            margin-bottom: 16px;
+            border-left: 5px solid #9c27b0;
+            padding-left: 14px;
+        }
+        .section h3 {
+            color: #d81b60;
+            font-size: 1.4rem;
+            margin-top: 22px;
+            margin-bottom: 10px;
+        }
+        .section h4 {
+            color: #ad1457;
+            font-size: 1.1rem;
+            margin-top: 16px;
+            margin-bottom: 8px;
+        }
+
+        .context-box {
+            background: linear-gradient(135deg, #f3e5f5 0%, #fce4ec 100%);
+            border-left: 5px solid #e91e63;
+            padding: 18px;
+            margin: 18px 0;
+            border-radius: 6px;
+        }
+        .theory-box {
+            background: #fafafa;
+            border: 2px solid #ce93d8;
+            padding: 18px;
+            margin: 18px 0;
+            border-radius: 6px;
+        }
+        .diagram {
+            background: #f5f5f5;
+            padding: 16px;
+            margin: 18px 0;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            font-family: monospace;
+            white-space: pre;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+        .code-block {
+            background: #263238;
+            color: #eceff1;
+            padding: 18px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 18px 0;
+            font-family: "Courier New", monospace;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        .code-block code { white-space: pre; }
+
+        .quiz {
+            background: #e8f5e9;
+            border-left: 5px solid #4caf50;
+            padding: 16px;
+            margin: 18px 0;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        .exercise {
+            background: #fff3e0;
+            border-left: 5px solid #ff9800;
+            padding: 16px;
+            margin: 18px 0;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        .challenge {
+            background: #fce4ec;
+            border-left: 5px solid #e91e63;
+            padding: 16px;
+            margin: 18px 0;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        .difficulty {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 14px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .difficulty.easy { background: #c8e6c9; color: #2e7d32; }
+        .difficulty.medium { background: #ffe0b2; color: #e65100; }
+        .difficulty.hard { background: #ffcdd2; color: #c62828; }
+
+        .button {
+            background: linear-gradient(135deg, #9c27b0 0%, #e91e63 100%);
+            color: #fff;
+            padding: 7px 14px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 8px;
+            transition: all 0.2s;
+        }
+        .button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+        }
+
+        .resources-box {
+            background: #e3f2fd;
+            border-left: 5px solid #1e88e5;
+            padding: 18px;
+            margin: 20px 0;
+            border-radius: 6px;
+        }
+        .resource-item {
+            background: #fff;
+            padding: 10px 12px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border-left: 3px solid #1e88e5;
+            font-size: 0.9rem;
+        }
+        .resource-type {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-right: 6px;
+        }
+        .resource-type.video { background: #ffcdd2; color: #b71c1c; }
+        .resource-type.website { background: #bbdefb; color: #0d47a1; }
+        .resource-type.docs { background: #fff9c4; color: #f57f17; }
+        .resource-type.course { background: #c8e6c9; color: #1b5e20; }
+
+        footer {
+            text-align: center;
+            color: #fff;
+            margin-top: 36px;
+            padding: 16px;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 900px) {
+            .content-wrapper { grid-template-columns: 1fr; }
+            .sidebar { position: static; max-height: none; }
+            header h1 { font-size: 1.9rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>📕 Volume 3B: Advanced Deep Learning</h1>
+        <p>Transformers • Generative Models • Advanced Optimization • Applied Projects</p>
+    </header>
+
+    <div class="content-wrapper">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <h3>📖 Contents</h3>
+            <ul>
+                <li><a href="#intro">Introduction</a></li>
+
+                <li><strong>Chapter 1 – Transformers & Attention</strong></li>
+                <li><a href="#ch1-1">1.1 Why Transformers?</a></li>
+                <li><a href="#ch1-2">1.2 Self-Attention Mechanics</a></li>
+                <li><a href="#ch1-3">1.3 Encoder / Decoder Architectures</a></li>
+                <li><a href="#ch1-4">1.4 Using Transformer Libraries</a></li>
+
+                <li><strong>Chapter 2 – Generative Models</strong></li>
+                <li><a href="#ch2-1">2.1 Variational Autoencoders (VAE)</a></li>
+                <li><a href="#ch2-2">2.2 GANs – Generative Adversarial Networks</a></li>
+                <li><a href="#ch2-3">2.3 Beyond Vanilla GANs</a></li>
+                <li><a href="#ch2-4">2.4 Diffusion Models (Overview)</a></li>
+
+                <li><strong>Chapter 3 – Advanced Training & Optimization</strong></li>
+                <li><a href="#ch3-1">3.1 Optimizers & LR Schedulers</a></li>
+                <li><a href="#ch3-2">3.2 Regularization & Robustness</a></li>
+                <li><a href="#ch3-3">3.3 Mixed Precision & Distributed Training</a></li>
+                <li><a href="#ch3-4">3.4 Practical Training Recipes</a></li>
+
+                <li><strong>Chapter 4 – Applied Advanced DL</strong></li>
+                <li><a href="#ch4-1">4.1 Transformer Mini‑Project</a></li>
+                <li><a href="#ch4-2">4.2 GAN / VAE Project</a></li>
+                <li><a href="#ch4-3">4.3 Domain‑Specific Project</a></li>
+                <li><a href="#ch4-4">4.4 Paper Reading & Reproduction</a></li>
+
+                <li><a href="#resources">External Resources</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- INTRO -->
+            <section id="intro" class="section">
+                <h2>Introduction & Learning Objectives</h2>
+                <div class="context-box">
+                    <strong>🎯 After Volume 3B you will be able to:</strong>
+                    <ul>
+                        <li>Understand and implement the core Transformer building blocks (self‑attention, encoder/decoder).</li>
+                        <li>Describe and prototype VAEs, GANs, and diffusion models at a practical level.</li>
+                        <li>Use advanced optimization tricks (LR schedules, mixed precision, distributed training) to scale models.</li>
+                        <li>Design and execute applied projects using modern deep learning techniques end‑to‑end.</li>
+                    </ul>
+                </div>
+                <p><strong>Prerequisites:</strong> Volume 3A (Neural networks, CNNs, RNNs, TensorFlow/Keras) and solid Python / PyTorch or TensorFlow skills.</p>
+            </section>
+
+            <!-- CHAPTER 1: TRANSFORMERS -->
+            <section class="section">
+                <h2>📚 Chapter 1 – Transformers & Attention</h2>
+
+                <!-- 1.1 Why Transformers? -->
+                <section id="ch1-1">
+                    <h3>1.1 Why Transformers?</h3>
+
+                    <div class="theory-box">
+                        <p><strong>Problem with RNNs:</strong> Recurrent networks process tokens one by one. This makes them hard to parallelize and they struggle with very long‑range dependencies due to vanishing gradients.</p>
+                        <p><strong>Transformer idea:</strong> Replace recurrence with self‑attention so each token can directly attend to all others in the sequence in parallel. This improves long‑range modeling and training speed on GPUs/TPUs.[web:132][web:145]</p>
+                    </div>
+
+                    <div class="diagram">
+            High-level shift:
+
+            RNN:
+                x₁ → h₁ → h₂ → ... → h_T
+                    ↑      ↑        ↑
+                sequential dependency
+
+            Transformer:
+                x₁, x₂, ..., x_T
+                    ↓ self-attention
+                z₁, z₂, ..., z_T   (all positions attend to each other)
+
+            Key benefits:
+                • Parallel computation over sequence
+                • Direct long-range dependencies
+                • Scales well with data and model size
+                    </div>
+
+                    <div class="quiz">
+                        <h4>🧪 Quick Quiz 1.1</h4>
+                        <p><strong>Q:</strong> What is the main reason Transformers are easier to parallelize than RNNs?</p>
+                        <ul>
+                            <li><input type="radio" name="q1_1"> They use fewer parameters than RNNs.</li>
+                            <li><input type="radio" name="q1_1"> They do not use any non‑linear activations.</li>
+                            <li><input type="radio" name="q1_1"> They process all tokens in a layer at once using self‑attention, instead of sequentially.</li>
+                        </ul>
+                        <button class="button" onclick="alert('Correct: self-attention lets you compute representations for all tokens in parallel, unlike RNNs that step through time.')">
+                            Show Answer
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 1.2 Self-Attention Mechanics -->
+                <section id="ch1-2">
+                    <h3>1.2 Self-Attention Mechanics</h3>
+
+                    <div class="theory-box">
+                        <p>Self‑attention lets each position in a sequence look at all other positions and decide how much to weight them. It does this by projecting inputs into queries (Q), keys (K), and values (V), computing attention weights from Q and K, then mixing values V accordingly.[web:132][web:136]</p>
+                    </div>
+
+                    <div class="diagram">
+            Given input matrix X ∈ ℝ^(T × d_model):
+
+                Q = X W_Q
+                K = X W_K
+                V = X W_V
+
+            Scaled dot-product attention:
+                Attention(Q, K, V) = softmax( Q Kᵀ / √d_k ) V
+
+            Multi-head attention:
+                • Split Q, K, V into h heads.
+                • Apply attention per head.
+                • Concatenate head outputs and project back.
+                    </div>
+
+                    <div class="code-block">
+            <code># Minimal self-attention step in PyTorch (single head, batch-first)
+            import torch
+            import torch.nn.functional as F
+
+            torch.manual_seed(42)
+
+            batch_size = 2
+            seq_len    = 4
+            d_model    = 8
+            d_k        = d_model  # for simplicity here
+
+            x = torch.randn(batch_size, seq_len, d_model)  # (B, T, d_model)
+
+            W_q = torch.randn(d_model, d_k)
+            W_k = torch.randn(d_model, d_k)
+            W_v = torch.randn(d_model, d_k)
+
+            Q = x @ W_q      # (B, T, d_k)
+            K = x @ W_k      # (B, T, d_k)
+            V = x @ W_v      # (B, T, d_k)
+
+            scores   = Q @ K.transpose(-2, -1) / (d_k ** 0.5)   # (B, T, T)
+            weights  = F.softmax(scores, dim=-1)               # attention weights
+            attended = weights @ V                             # (B, T, d_k)
+
+            print("Attention weights shape:", weights.shape)
+            print("Output shape:", attended.shape)
+            </code>
+                    </div>
+
+                    <div class="exercise">
+                        <h4>✏️ Exercise 1.2.1 – Add a Mask</h4>
+                        <span class="difficulty.medium">Medium</span>
+                        <p>Modify the self‑attention code so that positions can only attend to previous tokens (causal mask), as used in decoder‑only language models:</p>
+                        <ul>
+                            <li>Create an upper‑triangular mask that sets future positions to <code>-inf</code> before softmax.</li>
+                            <li>Verify that attention weights for future tokens become effectively zero.</li>
+                        </ul>
+                        <button class="button" onclick="alert('Hint: Use torch.triu with diagonal=1 to create a mask, add it to scores before softmax.')">
+                            Show Hint
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 1.3 Encoder / Decoder Architectures -->
+                <section id="ch1-3">
+                    <h3>1.3 Encoder / Decoder Architectures</h3>
+
+                    <div class="theory-box">
+                        <p>A full Transformer stacks many attention + feedforward blocks with residual connections and layer normalization. Encoders read input sequences; decoders generate outputs step‑by‑step, attending to encoder outputs and past decoded tokens.[web:126][web:136]</p>
+                    </div>
+
+                    <div class="diagram">
+            Encoder-only (e.g., BERT):
+                [Input tokens] → [Embedding + Positional Encoding] → [N × Encoder Blocks] → [Contextual token reps]
+
+            Decoder-only (e.g., GPT):
+                [Input tokens] → [Embedding + Positional Encoding] → [N × Decoder Blocks with causal self-attention] → [Next-token logits]
+
+            Encoder-decoder (e.g., translation):
+                Source sequence → Encoder → Encoded memory
+                Target prefix   → Decoder (self-attention + cross-attention over encoder outputs) → Next token
+                    </div>
+
+                    <div class="code-block">
+            <code># Tiny Transformer encoder block in PyTorch (skeleton)
+            import torch
+            import torch.nn as nn
+            import torch.nn.functional as F
+
+            class TinyTransformerEncoderBlock(nn.Module):
+                def __init__(self, d_model=128, n_heads=4, d_ff=512, dropout=0.1):
+                    super().__init__()
+                    self.attn = nn.MultiheadAttention(
+                        embed_dim=d_model,
+                        num_heads=n_heads,
+                        dropout=dropout,
+                        batch_first=True
+                    )
+                    self.ffn = nn.Sequential(
+                        nn.Linear(d_model, d_ff),
+                        nn.ReLU(),
+                        nn.Linear(d_ff, d_model)
+                    )
+                    self.norm1 = nn.LayerNorm(d_model)
+                    self.norm2 = nn.LayerNorm(d_model)
+                    self.dropout = nn.Dropout(dropout)
+
+                def forward(self, x, mask=None):
+                    # x: (B, T, d_model)
+                    attn_out, _ = self.attn(x, x, x, attn_mask=mask)
+                    x = self.norm1(x + self.dropout(attn_out))
+
+                    ffn_out = self.ffn(x)
+                    x = self.norm2(x + self.dropout(ffn_out))
+                    return x
+
+            # Example usage
+            B, T, d_model = 2, 10, 128
+            x = torch.randn(B, T, d_model)
+            block = TinyTransformerEncoderBlock(d_model=d_model, n_heads=4)
+            out = block(x)
+            print("Output shape:", out.shape)
+            </code>
+                    </div>
+                </section>
+
+                <!-- 1.4 Using Transformer Libraries -->
+                <section id="ch1-4">
+                    <h3>1.4 Using Transformer Libraries</h3>
+
+                    <div class="theory-box">
+                        <p>Instead of writing full Transformers from scratch, you will usually rely on high‑level libraries that ship with pretrained models (e.g., BERT, GPT‑2, small encoder‑decoder models) and simple training APIs.[web:136][web:139]</p>
+                    </div>
+
+                    <div class="code-block">
+            <code># Hugging Face Transformers: quick text classification fine-tune (skeleton)
+            from transformers import AutoTokenizer, AutoModelForSequenceClassification
+            from transformers import Trainer, TrainingArguments
+            import datasets
+
+            checkpoint = "distilbert-base-uncased"
+            tokenizer = AutoTokenizer.from_pretrained(checkpoint)
+            model = AutoModelForSequenceClassification.from_pretrained(checkpoint, num_labels=2)
+
+            # Load small dataset (e.g., IMDb subset)
+            dataset = datasets.load_dataset("imdb", split={"train": "train[:2000]", "test": "test[:1000]"})
+
+            def tokenize_fn(batch):
+                return tokenizer(batch["text"], truncation=True, padding="max_length", max_length=256)
+
+            tokenized = dataset["train"].map(tokenize_fn, batched=True)
+            tokenized_test = dataset["test"].map(tokenize_fn, batched=True)
+
+            training_args = TrainingArguments(
+                output_dir="distilbert-imdb",
+                evaluation_strategy="epoch",
+                per_device_train_batch_size=8,
+                per_device_eval_batch_size=8,
+                num_train_epochs=2,
+                weight_decay=0.01
+            )
+
+            trainer = Trainer(
+                model=model,
+                args=training_args,
+                train_dataset=tokenized,
+                eval_dataset=tokenized_test,
+                tokenizer=tokenizer
+            )
+
+            trainer.train()
+            </code>
+                    </div>
+
+                    <div class="resources-box">
+                        <h4>📚 Recommended Transformer Resources</h4>
+
+                        <div class="resource-item">
+                            <span class="resource-type.website">WEBSITE</span>
+                            <strong>How Transformers Work – Tutorial</strong><br>
+                            <a href="https://www.datacamp.com/tutorial/how-transformers-work" target="_blank">
+                                https://www.datacamp.com/tutorial/how-transformers-work
+                            </a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type.website">WEBSITE</span>
+                            <strong>Hugging Face – LLM Course (Transformers)</strong><br>
+                            <a href="https://huggingface.co/learn/llm-course/en/chapter1/4" target="_blank">
+                                https://huggingface.co/learn/llm-course/en/chapter1/4
+                            </a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type.docs">DOCS</span>
+                            <strong>TensorFlow Transformer Tutorial</strong><br>
+                            <a href="https://www.tensorflow.org/text/tutorials/transformer" target="_blank">
+                                https://www.tensorflow.org/text/tutorials/transformer
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+            </section>
+
+
+                <section id="ch1-2">
+                    <h3>1.2 Self-Attention Mechanics</h3>
+                    <div class="diagram">
+Given input sequence X:
+    Project to queries (Q), keys (K), values (V).
+    Compute attention weights:
+        Attention(Q, K, V) = softmax(QKᵀ / sqrt(d_k)) V
+
+Multi-head attention:
+    - Run several attention heads in parallel.
+    - Concatenate and project back to model dimension.
+                    </div>
+                    <p>This section will include step‑by‑step derivations of self‑attention, multi‑head attention, and positional encoding, plus visual diagrams and small code snippets.</p>
+                </section>
+
+                <section id="ch1-3">
+                    <h3>1.3 Encoder / Decoder Architectures</h3>
+                    <p>Here you will learn how encoder‑only (BERT‑style), decoder‑only (GPT‑style), and encoder‑decoder (seq2seq translation) architectures are built from repeated Transformer blocks.</p>
+                </section>
+
+                <section id="ch1-4">
+                    <h3>1.4 Using Transformer Libraries</h3>
+                    <p>This section will show how to fine‑tune a small pretrained Transformer for tasks like sentiment analysis or translation using popular libraries (e.g., Hugging Face Transformers or Keras Transformer tutorials).</p>
+                </section>
+            </section>
+
+            <!-- CHAPTER 2: GENERATIVE MODELS -->
+            <section class="section">
+                <h2>📚 Chapter 2 – Generative Models (VAE & GAN)</h2>
+
+                <!-- 2.1 Variational Autoencoders (VAE) -->
+                <section id="ch2-1">
+                    <h3>2.1 Variational Autoencoders (VAE)</h3>
+
+                    <div class="theory-box">
+                        <p><strong>Goal:</strong> Learn a latent space where each point can be decoded into a meaningful sample, and similar points produce similar outputs.</p>
+                        <p>VAEs model data using latent variables and optimize a loss that combines reconstruction quality with a KL‑divergence term that regularizes the latent distribution toward a simple prior (usually standard normal).</p>
+                    </div>
+
+                    <div class="diagram">
+            Classic VAE structure:
+
+                x  →  Encoder  →  (μ, log σ²)  →  z ~ N(μ, σ²)
+                                            ↓
+                                            Decoder  →  x̂
+
+            Loss per sample:
+                Reconstruction term:  L_rec(x, x̂)
+                KL term:              KL( q(z|x) || N(0, I) )
+
+            Total loss:
+                L = L_rec + β · KL
+                    </div>
+
+                    <div class="code-block">
+            <code># Simple VAE on MNIST-like images using PyTorch (skeleton)
+            import torch
+            import torch.nn as nn
+            import torch.nn.functional as F
+
+            class VAE(nn.Module):
+                def __init__(self, latent_dim=20):
+                    super().__init__()
+                    # Encoder
+                    self.fc1 = nn.Linear(28*28, 400)
+                    self.fc_mu = nn.Linear(400, latent_dim)
+                    self.fc_logvar = nn.Linear(400, latent_dim)
+                    # Decoder
+                    self.fc2 = nn.Linear(latent_dim, 400)
+                    self.fc3 = nn.Linear(400, 28*28)
+
+                def encode(self, x):
+                    h = F.relu(self.fc1(x))
+                    mu = self.fc_mu(h)
+                    logvar = self.fc_logvar(h)
+                    return mu, logvar
+
+                def reparameterize(self, mu, logvar):
+                    std = torch.exp(0.5 * logvar)
+                    eps = torch.randn_like(std)
+                    return mu + eps * std
+
+                def decode(self, z):
+                    h = F.relu(self.fc2(z))
+                    logits = self.fc3(h)
+                    return torch.sigmoid(logits)
+
+                def forward(self, x):
+                    mu, logvar = self.encode(x)
+                    z = self.reparameterize(mu, logvar)
+                    x_recon = self.decode(z)
+                    return x_recon, mu, logvar
+
+            def vae_loss(x, x_recon, mu, logvar):
+                # Flatten
+                x = x.view(x.size(0), -1)
+                x_recon = x_recon.view(x.size(0), -1)
+                # Binary cross-entropy reconstruction loss
+                recon = F.binary_cross_entropy(x_recon, x, reduction="sum")
+                # KL divergence term (per sample, summed over batch)
+                kl = -0.5 * torch.sum(1 + logvar - mu.pow(2) - logvar.exp())
+                return (recon + kl) / x.size(0)
+            </code>
+                    </div>
+
+                    <div class="exercise">
+                        <h4>✏️ Exercise 2.1.1 – Train the VAE</h4>
+                        <span class="difficulty.medium">Medium</span>
+                        <p>Using the VAE skeleton:</p>
+                        <ul>
+                            <li>Load MNIST or Fashion‑MNIST and normalize to [0,1].</li>
+                            <li>Train for ~10–20 epochs; track reconstruction loss and KL term separately.</li>
+                            <li>Sample random z from N(0, I) and visualize generated digits.</li>
+                        </ul>
+                        <button class="button" onclick="alert('Hint: Use Adam optimizer, batch size ~128, and start with latent_dim = 2 or 10 to visualize latent space.')">
+                            Show Hint
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 2.2 GANs – Generative Adversarial Networks -->
+                <section id="ch2-2">
+                    <h3>2.2 Generative Adversarial Networks (GANs)</h3>
+
+                    <div class="theory-box">
+                        <p><strong>Idea:</strong> Train two networks in a game: the generator tries to produce realistic samples from noise, while the discriminator tries to distinguish real from fake.</p>
+                        <p>GANs are powerful for image generation but can be unstable; you will implement a basic DCGAN on a small image dataset like MNIST or CIFAR‑10.[web:137][web:140][web:143]</p>
+                    </div>
+
+                    <div class="diagram">
+            Minimax game:
+
+                Generator G(z) tries to fool discriminator D(x)
+
+            Objective (simplified):
+                min_G max_D  E_{x~pdata} [log D(x)] + E_{z~p(z)} [log(1 - D(G(z)))]
+
+            Training loop:
+                1. Update D to better separate real vs fake.
+                2. Update G to produce fakes that D classifies as real.
+                    </div>
+
+                    <div class="code-block">
+            <code># DCGAN-like skeleton in PyTorch (architecture simplified)
+            import torch
+            import torch.nn as nn
+            import torch.optim as optim
+
+            nz = 100   # latent dim
+            ngf = 64   # generator feature maps
+            ndf = 64   # discriminator feature maps
+            nc = 1     # channels (1 for MNIST, 3 for RGB)
+
+            class Generator(nn.Module):
+                def __init__(self):
+                    super().__init__()
+                    self.net = nn.Sequential(
+                        # Input z: (N, nz, 1, 1)
+                        nn.ConvTranspose2d(nz, ngf*4, 4, 1, 0, bias=False),
+                        nn.BatchNorm2d(ngf*4),
+                        nn.ReLU(True),
+                        # (ngf*4) x 4 x 4
+                        nn.ConvTranspose2d(ngf*4, ngf*2, 4, 2, 1, bias=False),
+                        nn.BatchNorm2d(ngf*2),
+                        nn.ReLU(True),
+                        # (ngf*2) x 8 x 8
+                        nn.ConvTranspose2d(ngf*2, ngf, 4, 2, 1, bias=False),
+                        nn.BatchNorm2d(ngf),
+                        nn.ReLU(True),
+                        # ngf x 16 x 16
+                        nn.ConvTranspose2d(ngf, nc, 4, 2, 1, bias=False),
+                        nn.Tanh()  # output in [-1,1]
+                        # nc x 32 x 32
+                    )
+
+                def forward(self, z):
+                    return self.net(z)
+
+            class Discriminator(nn.Module):
+                def __init__(self):
+                    super().__init__()
+                    self.net = nn.Sequential(
+                        nn.Conv2d(nc, ndf, 4, 2, 1, bias=False),
+                        nn.LeakyReLU(0.2, inplace=True),
+                        nn.Conv2d(ndf, ndf*2, 4, 2, 1, bias=False),
+                        nn.BatchNorm2d(ndf*2),
+                        nn.LeakyReLU(0.2, inplace=True),
+                        nn.Conv2d(ndf*2, ndf*4, 4, 2, 1, bias=False),
+                        nn.BatchNorm2d(ndf*4),
+                        nn.LeakyReLU(0.2, inplace=True),
+                        nn.Conv2d(ndf*4, 1, 4, 1, 0, bias=False),
+                        nn.Sigmoid()
+                    )
+
+                def forward(self, x):
+                    return self.net(x).view(-1)
+            </code>
+                    </div>
+
+                    <div class="code-block">
+            <code># GAN training loop (core logic, without data loader details)
+            device = "cuda" if torch.cuda.is_available() else "cpu"
+            G = Generator().to(device)
+            D = Discriminator().to(device)
+
+            criterion = nn.BCELoss()
+            opt_G = optim.Adam(G.parameters(), lr=2e-4, betas=(0.5, 0.999))
+            opt_D = optim.Adam(D.parameters(), lr=2e-4, betas=(0.5, 0.999))
+
+            for epoch in range(1, num_epochs+1):
+                for real, _ in dataloader:   # dataloader yields (images, labels)
+                    real = real.to(device)   # assume images scaled to [-1,1]
+                    batch_size = real.size(0)
+
+                    # 1. Update D: maximize log D(x) + log(1 - D(G(z)))
+                    opt_D.zero_grad()
+                    labels_real = torch.ones(batch_size, device=device)
+                    labels_fake = torch.zeros(batch_size, device=device)
+
+                    # Real loss
+                    out_real = D(real)
+                    loss_real = criterion(out_real, labels_real)
+
+                    # Fake loss
+                    z = torch.randn(batch_size, nz, 1, 1, device=device)
+                    fake = G(z).detach()
+                    out_fake = D(fake)
+                    loss_fake = criterion(out_fake, labels_fake)
+
+                    loss_D = loss_real + loss_fake
+                    loss_D.backward()
+                    opt_D.step()
+
+                    # 2. Update G: maximize log D(G(z))  (or minimize -log D(G(z)))
+                    opt_G.zero_grad()
+                    z = torch.randn(batch_size, nz, 1, 1, device=device)
+                    fake = G(z)
+                    out = D(fake)
+                    loss_G = criterion(out, labels_real)  # want D(fake) ≈ 1
+                    loss_G.backward()
+                    opt_G.step()
+            </code>
+                    </div>
+
+                    <div class="exercise">
+                        <h4>✏️ Exercise 2.2.1 – Visualize GAN Progress</h4>
+                        <span class="difficulty.medium">Medium</span>
+                        <p>During GAN training:</p>
+                        <ul>
+                            <li>Save generated image grids every few hundred iterations.</li>
+                            <li>Plot D and G losses over time.</li>
+                            <li>Visually inspect whether samples improve or collapse.</li>
+                        </ul>
+                        <button class="button" onclick="alert('Hint: Use torchvision.utils.make_grid and matplotlib to log sample grids as training progresses.')">
+                            Show Hint
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 2.3 Beyond Vanilla GANs -->
+                <section id="ch2-3">
+                    <h3>2.3 Beyond Vanilla GANs</h3>
+
+                    <div class="theory-box">
+                        <p>Many GAN variants address common issues like training instability, mode collapse, and limited control over outputs.</p>
+                        <p>Examples include conditional GANs (add labels as inputs), Wasserstein GANs (use Earth Mover’s distance instead of JS divergence), and style‑based generators for high‑resolution images.[web:137][web:151][web:166]</p>
+                    </div>
+
+                    <ul>
+                        <li><strong>Conditional GAN (cGAN):</strong> Condition both generator and discriminator on labels to control the type of sample generated.</li>
+                        <li><strong>WGAN/WGAN‑GP:</strong> Use a different loss and gradient penalty to improve stability and provide a more meaningful training signal.</li>
+                        <li><strong>Style‑based generators:</strong> Inject style information at multiple layers to control features such as texture, color, or shape.</li>
+                    </ul>
+
+                    <div class="quiz">
+                        <h4>🧪 Quick Quiz 2.3</h4>
+                        <p><strong>Q:</strong> What is the main goal of a conditional GAN compared to an unconditional GAN?</p>
+                        <ul>
+                            <li><input type="radio" name="q2_3"> To reduce the number of parameters.</li>
+                            <li><input type="radio" name="q2_3"> To generate samples conditioned on some label or attribute (e.g., class).</li>
+                            <li><input type="radio" name="q2_3"> To replace the discriminator with a classifier.</li>
+                        </ul>
+                        <button class="button" onclick="alert('Correct: conditional GANs inject label information so the generator can produce class-specific samples.')">
+                            Show Answer
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 2.4 Diffusion Models Overview -->
+                <section id="ch2-4">
+                    <h3>2.4 Diffusion Models – High-Level Overview</h3>
+
+                    <div class="theory-box">
+                        <p>Diffusion models generate data by gradually denoising a random noise vector using a learned reverse diffusion process; they have become state‑of‑the‑art for high‑fidelity image generation.</p>
+                        <p>You will not implement a full diffusion model here, but you will learn the conceptual forward (adding noise) and reverse (denoising) processes and how they compare to VAEs and GANs.[web:128]</p>
+                    </div>
+
+                    <div class="diagram">
+            Forward process:
+                x₀ (data) → add noise step by step → x₁, x₂, ..., x_T (nearly pure noise)
+
+            Reverse process (learned):
+                x_T (noise) → denoise with neural net → x_{T-1} → ... → x₀ (sample)
+
+            Key ideas:
+                • Train neural nets to predict noise or clean data at each step.
+                • Sampling = running the learned reverse process.
+                    </div>
+
+                    <div class="challenge">
+                        <h4>💡 Challenge 2.4.1 – Compare Generative Families</h4>
+                        <span class="difficulty.easy">Easy</span>
+                        <p>Write a short comparison (1–2 pages) between VAEs, GANs, and diffusion models:</p>
+                        <ul>
+                            <li>Strengths and weaknesses (sample quality, training stability, control).</li>
+                            <li>Typical applications and datasets.</li>
+                            <li>Which family you would choose for a new image synthesis task and why.</li>
+                        </ul>
+                    </div>
+                </section>
+
+            </section>
+
+
+            <!-- CHAPTER 3: ADVANCED TRAINING -->
+            <section class="section">
+                <h2>📚 Chapter 3 – Advanced Training & Optimization</h2>
+
+                <!-- 3.1 Optimizers & Learning-Rate Schedulers -->
+                <section id="ch3-1">
+                    <h3>3.1 Optimizers & Learning-Rate Schedulers</h3>
+
+                    <div class="theory-box">
+                        <p><strong>Why schedules?</strong> Fixed learning rates either converge slowly or diverge; scheduling the LR (cosine decay, step, one‑cycle, or Reduce‑on‑Plateau) typically improves both speed and generalization.</p>
+                        <p><strong>What to try first:</strong> Adam or SGD+momentum with cosine decay or one‑cycle; use a short warmup for large models/batches.</p>
+                    </div>
+
+                    <h4>PyTorch: Optimizer + LR scheduler</h4>
+                    <div class="code-block">
+            <code># PyTorch: Adam + CosineAnnealingLR (skeleton)
+            import torch
+            import torch.nn as nn
+            import torch.optim as optim
+            from torch.optim.lr_scheduler import CosineAnnealingLR
+
+            model = nn.Sequential(nn.Linear(784, 512), nn.ReLU(), nn.Linear(512, 10))
+            optimizer = optim.Adam(model.parameters(), lr=3e-4, weight_decay=1e-4)
+            scheduler = CosineAnnealingLR(optimizer, T_max=20)  # 20 epochs
+
+            for epoch in range(20):
+                model.train()
+                for x, y in train_loader:
+                    optimizer.zero_grad()
+                    logits = model(x)
+                    loss = nn.CrossEntropyLoss()(logits, y)
+                    loss.backward()
+                    optimizer.step()
+                scheduler.step()
+                print(f"Epoch {epoch+1} LR={optimizer.param_groups[0]['lr']:.6f}")
+            </code>
+                    </div>
+
+                    <h4>Keras: ReduceLROnPlateau with EarlyStopping</h4>
+                    <div class="code-block">
+            <code># Keras/TF: fit() + callbacks ReduceLROnPlateau & EarlyStopping
+            import tensorflow as tf
+            from tensorflow.keras import layers, models
+            from tensorflow.keras.callbacks import ReduceLROnPlateau, EarlyStopping
+
+            model = models.Sequential([
+                layers.Input(shape=(784,)),
+                layers.Dense(256, activation="relu"),
+                layers.Dense(10, activation="softmax")
+            ])
+            model.compile(optimizer=tf.keras.optimizers.Adam(1e-3),
+                        loss="sparse_categorical_crossentropy",
+                        metrics=["accuracy"])
+
+            reduce_lr = ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=2)
+            early    = EarlyStopping(monitor="val_loss", patience=4, restore_best_weights=True)
+
+            history = model.fit(x_train, y_train,
+                                validation_split=0.1,
+                                epochs=30,
+                                batch_size=128,
+                                callbacks=[reduce_lr, early])
+            </code>
+                    </div>
+
+                    <div class="quiz">
+                        <h4>🧪 Quick Quiz 3.1</h4>
+                        <p><strong>Q:</strong> Why is <code>ReduceLROnPlateau</code> useful during training?</p>
+                        <ul>
+                            <li><input type="radio" name="q3_1"> It increases model capacity automatically.</li>
+                            <li><input type="radio" name="q3_1"> It reduces LR when validation metrics stop improving, helping convergence.</li>
+                            <li><input type="radio" name="q3_1"> It changes the loss function dynamically.</li>
+                        </ul>
+                        <button class="button" onclick="alert('Correct: it monitors a metric like val_loss and lowers LR when progress stalls, often improving convergence.')">
+                            Show Answer
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 3.2 Regularization & Robustness -->
+                <section id="ch3-2">
+                    <h3>3.2 Regularization & Robustness</h3>
+
+                    <div class="theory-box">
+                        <p><strong>Regularization toolkit:</strong> Weight decay, dropout, label smoothing, and data augmentation (MixUp/CutMix families) reduce overfitting and improve generalization.</p>
+                        <p><strong>Robustness preview:</strong> Small adversarial perturbations can break models; simple defenses include stronger augmentation and careful regularization.</p>
+                    </div>
+
+                    <h4>Label smoothing (PyTorch)</h4>
+                    <div class="code-block">
+            <code># Label smoothing with CrossEntropyLoss (PyTorch >= 1.10)
+            import torch.nn as nn
+            criterion = nn.CrossEntropyLoss(label_smoothing=0.1)  # replaces hard one-hot with smoothed targets
+            </code>
+                    </div>
+
+                    <h4>Lightweight augmentation (Keras)</h4>
+                    <div class="code-block">
+            <code># Keras preprocessing layers for on-the-fly augmentation
+            from tensorflow.keras import layers
+
+            aug = tf.keras.Sequential([
+                layers.RandomFlip("horizontal"),
+                layers.RandomRotation(0.05),
+                layers.RandomZoom(0.1),
+            ])
+            # x_batch = aug(x_batch)  # inside training loop or as first model stage
+            </code>
+                    </div>
+
+                    <div class="exercise">
+                        <h4>✏️ Exercise 3.2.1 – Tune regularization</h4>
+                        <span class="difficulty.medium">Medium</span>
+                        <p>Try combinations of weight decay, dropout, and label smoothing; record validation accuracy and calibration (ECE) for each configuration.</p>
+                        <button class="button" onclick="alert('Tip: change only one knob at a time; track metrics and training curves rigorously.')">
+                            Show Hint
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 3.3 Mixed Precision & Distributed Training -->
+                <section id="ch3-3">
+                    <h3>3.3 Mixed Precision & Distributed Training</h3>
+
+                    <div class="theory-box">
+                        <p><strong>Mixed precision:</strong> Using float16/bfloat16 ops with dynamic loss scaling speeds up training and reduces memory use on modern GPUs/TPUs.</p>
+                        <p><strong>Distributed data parallel:</strong> Replicate the model across devices and average gradients each step for near‑linear speedups on multi‑GPU nodes.</p>
+                    </div>
+
+                    <h4>PyTorch AMP (automatic mixed precision)</h4>
+                    <div class="code-block">
+            <code># PyTorch AMP training (cuda.amp)
+            import torch
+            scaler = torch.cuda.amp.GradScaler()
+
+            for epoch in range(epochs):
+                model.train()
+                for x, y in train_loader:
+                    optimizer.zero_grad(set_to_none=True)
+                    with torch.cuda.amp.autocast():
+                        logits = model(x)
+                        loss = criterion(logits, y)
+                    scaler.scale(loss).backward()
+                    scaler.step(optimizer)
+                    scaler.update()
+            </code>
+                    </div>
+
+                    <h4>TensorFlow mixed precision policy</h4>
+                    <div class="code-block">
+            <code># Keras/TF: mixed precision policy
+            import tensorflow as tf
+            from tensorflow.keras import mixed_precision
+
+            mixed_precision.set_global_policy("mixed_float16")
+            # Build and compile your model after setting the policy
+            </code>
+                    </div>
+
+                    <h4>PyTorch DDP (skeleton)</h4>
+                    <div class="code-block">
+            <code># PyTorch DistributedDataParallel (DDP) - conceptual snippet
+            import torch.distributed as dist
+            from torch.nn.parallel import DistributedDataParallel as DDP
+
+            # dist.init_process_group(backend="nccl")
+            # model = DDP(model.to(local_rank), device_ids=[local_rank])
+            # Use DistributedSampler on datasets and launch with torchrun
+            </code>
+                    </div>
+
+                    <div class="quiz">
+                        <h4>🧪 Quick Quiz 3.3</h4>
+                        <p><strong>Q:</strong> Why does mixed precision often speed up training?</p>
+                        <ul>
+                            <li><input type="radio" name="q3_3"> It changes the optimizer to Adam automatically.</li>
+                            <li><input type="radio" name="q3_3"> It uses lower‑precision math where safe, increasing throughput and reducing memory bandwidth.</li>
+                            <li><input type="radio" name="q3_3"> It reduces the number of batches per epoch.</li>
+                        </ul>
+                        <button class="button" onclick="alert('Correct: fp16/bfloat16 ops run faster and move less data, often boosting throughput while keeping accuracy with loss scaling.')">
+                            Show Answer
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 3.4 Practical Training Recipes -->
+                <section id="ch3-4">
+                    <h3>3.4 Practical Training Recipes</h3>
+
+                    <div class="theory-box">
+                        <p><strong>Essentials:</strong> Track metrics and LR, checkpoint the best model, use early stopping, and keep clean experiment logs for reproducibility.</p>
+                        <p><strong>Workflow:</strong> Start with a small baseline; add regularization/schedules; only change one variable at a time; automate runs with config files.</p>
+                    </div>
+
+                    <h4>Keras callbacks set (checkpoint + early stop + TensorBoard)</h4>
+                    <div class="code-block">
+            <code># Keras: common callback trio
+            from tensorflow.keras.callbacks import ModelCheckpoint, EarlyStopping, TensorBoard
+
+            callbacks = [
+                ModelCheckpoint("best.keras", monitor="val_loss", save_best_only=True),
+                EarlyStopping(monitor="val_loss", patience=5, restore_best_weights=True),
+                TensorBoard(log_dir="logs/run1")
+            ]
+
+            history = model.fit(x_train, y_train,
+                                validation_data=(x_val, y_val),
+                                epochs=50,
+                                batch_size=128,
+                                callbacks=callbacks)
+            </code>
+                    </div>
+
+                    <div class="challenge">
+                        <h4>💡 Challenge 3.4.1 – Reproduce a training curve</h4>
+                        <span class="difficulty.medium">Medium</span>
+                        <p>Pick one scheduler (cosine or one‑cycle) and one regularizer (label smoothing or dropout). Recreate a target validation curve within ±1% accuracy on a public dataset; document LR trace and losses.</p>
+                        <button class="button" onclick="alert('Tip: log LR each step/epoch; keep seeds fixed; compare runs with and without each technique.')">
+                            Show Hint
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Resources for Chapter 3 -->
+                <section class="section" id="ch3-resources">
+                    <h3>📚 Resources for Advanced Training</h3>
+                    <div class="resources-box">
+                        <div class="resource-item">
+                            <span class="resource-type.website">WEBSITE</span>
+                            <strong>PyTorch LR Schedulers & optim</strong><br>
+                            <a href="https://pytorch.org/docs/stable/optim.html" target="_blank">https://pytorch.org/docs/stable/optim.html</a>
+                        </div>
+                        <div class="resource-item">
+                            <span class="resource-type.website">WEBSITE</span>
+                            <strong>Using LR schedules in PyTorch (tutorial)</strong><br>
+                            <a href="https://www.machinelearningmastery.com/using-learning-rate-schedule-in-pytorch-training/" target="_blank">https://www.machinelearningmastery.com/using-learning-rate-schedule-in-pytorch-training/</a>
+                        </div>
+                        <div class="resource-item">
+                            <span class="resource-type.docs">DOCS</span>
+                            <strong>Keras: training with built-in methods</strong><br>
+                            <a href="https://keras.io/guides/training_with_built_in_methods/" target="_blank">https://keras.io/guides/training_with_built_in_methods/</a>
+                        </div>
+                        <div class="resource-item">
+                            <span class="resource-type.docs">DOCS</span>
+                            <strong>TensorFlow: training & evaluation guides</strong><br>
+                            <a href="https://www.tensorflow.org/guide/keras/training_with_built_in_methods" target="_blank">https://www.tensorflow.org/guide/keras/training_with_built_in_methods</a>
+                        </div>
+                        <div class="resource-item">
+                            <span class="resource-type.website">WEBSITE</span>
+                            <strong>Mixed precision & distributed (PyTorch tutorials)</strong><br>
+                            <a href="https://pytorch.org/tutorials/" target="_blank">https://pytorch.org/tutorials/</a>
+                        </div>
+                    </div>
+                </section>
+            </section>
+
+
+            <!-- CHAPTER 4: APPLIED ADVANCED DL -->
+            <section class="section">
+                <h2>📚 Chapter 4 – Applied Advanced Deep Learning</h2>
+
+                <!-- 4.1 Transformer Mini-Project -->
+                <section id="ch4-1">
+                    <h3>4.1 Transformer Mini‑Project (Text Classification)</h3>
+
+                    <div class="theory-box">
+                        <p><strong>Goal:</strong> Fine‑tune a small pretrained Transformer (encoder‑only or decoder‑only) on a downstream NLP task (e.g., sentiment classification) and compare runs with/without data augmentation or regularization.</p>
+                        <p><strong>Deliverables:</strong> Clean training script, validation curves, inference demo, and a short report analyzing failure cases and class imbalance.</p>
+                    </div>
+
+                    <div class="code-block">
+            <code># Hugging Face Transformers: quick sentiment fine-tune (skeleton)
+            # Requirements: transformers, datasets, evaluate, accelerate (optional)
+            from transformers import AutoTokenizer, AutoModelForSequenceClassification
+            from transformers import TrainingArguments, Trainer
+            import datasets
+
+            checkpoint = "distilbert-base-uncased"
+            tok = AutoTokenizer.from_pretrained(checkpoint)
+            model = AutoModelForSequenceClassification.from_pretrained(checkpoint, num_labels=2)
+
+            raw = datasets.load_dataset("imdb")
+            def tok_fn(batch): return tok(batch["text"], truncation=True, padding="max_length", max_length=256)
+            tok_train = raw["train"].shuffle(seed=42).select(range(4000)).map(tok_fn, batched=True)
+            tok_test  = raw["test"].shuffle(seed=42).select(range(2000)).map(tok_fn, batched=True)
+            tok_train = tok_train.rename_column("label", "labels")
+            tok_test  = tok_test.rename_column("label", "labels")
+            tok_train.set_format("torch", columns=["input_ids","attention_mask","labels"])
+            tok_test.set_format("torch", columns=["input_ids","attention_mask","labels"])
+
+            args = TrainingArguments(
+                output_dir="runs/distil-imdb",
+                evaluation_strategy="epoch",
+                per_device_train_batch_size=8,
+                per_device_eval_batch_size=8,
+                num_train_epochs=2,
+                weight_decay=0.01,
+                logging_steps=50
+            )
+
+            trainer = Trainer(model=model, args=args, train_dataset=tok_train, eval_dataset=tok_test, tokenizer=tok)
+            trainer.train()
+            pred = trainer.predict(tok_test)
+            print(pred.metrics)
+            </code>
+                    </div>
+
+                    <div class="exercise">
+                        <h4>✏️ Exercise 4.1.1 – Regularization & Augmentation</h4>
+                        <span class="difficulty medium">Medium</span>
+                        <p>Try one regularizer and one augmentation:</p>
+                        <ul>
+                            <li>Regularizer: Weight decay vs. dropout; compare validation accuracy and calibration.</li>
+                            <li>Augmentation: Synonym replacement or back‑translation; measure robustness to noisy inputs.</li>
+                        </ul>
+                        <button class="button" onclick="alert('Tip: Log LR, losses, and metrics; change one factor at a time, and track confusion matrix for classes.')">
+                            Show Hint
+                        </button>
+                    </div>
+
+                    <div class="resources-box">
+                        <div class="resource-item">
+                            <span class="resource-type.docs">DOCS</span>
+                            <strong>TensorFlow Transformer text tutorial (reference)</strong><br>
+                            <a href="https://www.tensorflow.org/text/tutorials/transformer" target="_blank">https://www.tensorflow.org/text/tutorials/transformer</a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4.2 GAN / VAE Project -->
+                <section id="ch4-2">
+                    <h3>4.2 GAN / VAE Project (Image Generation)</h3>
+
+                    <div class="theory-box">
+                        <p><strong>Goal:</strong> Train a DCGAN or VAE on a small image dataset (e.g., CIFAR‑10 or Fashion‑MNIST), log learning curves, and visualize sample grids over time.</p>
+                        <p><strong>Deliverables:</strong> Reproducible training script, saved checkpoints, periodic sample grids, and a short report comparing sample quality and stability.</p>
+                    </div>
+
+                    <div class="code-block">
+            <code># Torch: utility to save image grid during training
+            import torch
+            from torchvision.utils import make_grid, save_image
+
+            def save_grid(tensor_bchw, path, nrow=8, normalize=True, value_range=(-1,1)):
+                grid = make_grid(tensor_bchw, nrow=nrow, normalize=normalize, value_range=value_range)
+                save_image(grid, path)
+
+            # Example usage inside GAN loop:
+            # if step % 500 == 0:
+            #     with torch.no_grad():
+            #         fixed = G(fixed_noise)  # (N, C, H, W), values in [-1,1]
+            #     save_grid(fixed, f"samples/step_{step}.png")
+            </code>
+                    </div>
+
+                    <div class="exercise">
+                        <h4>✏️ Exercise 4.2.1 – Stability Tweaks</h4>
+                        <span class="difficulty medium">Medium</span>
+                        <p>Try two changes and evaluate:</p>
+                        <ul>
+                            <li>Use label smoothing for real labels (e.g., 0.9 instead of 1.0) and compare D/G losses.</li>
+                            <li>Switch optimizer betas from (0.9, 0.999) to (0.5, 0.999) and observe training dynamics.</li>
+                        </ul>
+                        <button class="button" onclick="alert('Tip: Track FID/KID if feasible; otherwise, perform a human visual Turing test among classmates.')">
+                            Show Hint
+                        </button>
+                    </div>
+
+                    <div class="resources-box">
+                        <div class="resource-item">
+                            <span class="resource-type.docs">DOCS</span>
+                            <strong>TensorFlow: DCGAN tutorial (baseline)</strong><br>
+                            <a href="https://www.tensorflow.org/tutorials/generative/dcgan" target="_blank">https://www.tensorflow.org/tutorials/generative/dcgan</a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4.3 Domain-Specific Project -->
+                <section id="ch4-3">
+                    <h3>4.3 Domain‑Specific Project (Vision / Time‑Series / NLP)</h3>
+
+                    <div class="theory-box">
+                        <p><strong>Goal:</strong> Build an end‑to‑end project in a domain you care about (e.g., vision classification with strong augmentation, attention‑based time‑series forecasting, or domain‑specific text classification).</p>
+                        <p><strong>Deliverables:</strong> Clean repo, README with setup/usage, experiment logs, and a brief write‑up on trade‑offs and error analysis.</p>
+                    </div>
+
+                    <h4>Starter ideas</h4>
+                    <ul>
+                        <li>Vision: Transfer‑learn a small CNN/ViT for fine‑grained classification; evaluate with confusion matrices and Grad‑CAM visualizations.</li>
+                        <li>Time‑Series: Implement a small attention encoder for forecasting; compare with LSTM/GRU baselines on MAE/MAPE.</li>
+                        <li>NLP: Fine‑tune a small Transformer on domain text (e.g., support tickets) and probe calibration vs. accuracy.</li>
+                    </ul>
+
+                    <div class="challenge">
+                        <h4>💡 Challenge 4.3.1 – Structured Experimentation</h4>
+                        <span class="difficulty hard">Hard</span>
+                        <p>Define a 2×2 ablation: pick two factors (e.g., scheduler type and regularizer) and run four combinations; summarize results in a clear table and identify the best trade‑off.</p>
+                        <button class="button" onclick="alert('Tip: Keep seeds fixed; log LR, loss/accuracy per epoch; include training time and memory usage if possible.')">
+                            Show Hint
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 4.4 Paper Reading & Reproduction -->
+                <section id="ch4-4">
+                    <h3>4.4 Paper Reading & Reproduction</h3>
+
+                    <div class="theory-box">
+                        <p><strong>Goal:</strong> Read a recent paper on Transformers, GANs/VAEs, or scaling techniques and reproduce a small subset (toy setting) to validate a core claim.</p>
+                        <p><strong>Deliverables:</strong> 1–2 page summary (motivation, idea, method, results, limitations), a minimal experiment, and notes on reproduction variance.</p>
+                    </div>
+
+                    <h4>Reproduction template</h4>
+                    <ol>
+                        <li>State the claim to test and the exact metric/setting (dataset size, preprocessing).</li>
+                        <li>Implement a minimal version (reduce model depth/width, smaller images or sequence length).</li>
+                        <li>Run 3 seeds; report mean±std; highlight deviations from the paper.</li>
+                        <li>Discuss potential causes (data differences, hyperparameters, compute budget).</li>
+                    </ol>
+
+                    <div class="exercise">
+                        <h4>✏️ Exercise 4.4.1 – Mini‑reproduction</h4>
+                        <span class="difficulty medium">Medium</span>
+                        <p>Pick one ablation figure from a paper and reproduce the trend on a small dataset. Document exact steps and differences from the original setup.</p>
+                    </div>
+
+                    <div class="resources-box">
+                        <div class="resource-item">
+                            <span class="resource-type.docs">DOCS</span>
+                            <strong>TensorFlow Transformer text tutorial (seq2seq reference)</strong><br>
+                            <a href="https://www.tensorflow.org/text/tutorials/transformer" target="_blank">https://www.tensorflow.org/text/tutorials/transformer</a>
+                        </div>
+                        <div class="resource-item">
+                            <span class="resource-type.docs">DOCS</span>
+                            <strong>TensorFlow DCGAN tutorial (image synthesis baseline)</strong><br>
+                            <a href="https://www.tensorflow.org/tutorials/generative/dcgan" target="_blank">https://www.tensorflow.org/tutorials/generative/dcgan</a>
+                        </div>
+                    </div>
+                </section>
+
+            </section>
+
+
+            <!-- RESOURCES -->
+            <section id="resources" class="section">
+                <h2>📚 External Resources</h2>
+                <div class="resources-box">
+                    <h3>Suggested References While Studying 3B</h3>
+
+                    <div class="resource-item">
+                        <span class="resource-type.course">COURSE</span>
+                        <strong>Advanced Deep Learning (University syllabi)</strong><br>
+                        <a href="http://leap.ee.iisc.ac.in/sriram/teaching/ADL2021/" target="_blank">
+                            Advanced Deep Learning – IISc course syllabus
+                        </a>
+                    </div>
+
+                    <div class="resource-item">
+                        <span class="resource-type.website">WEBSITE</span>
+                        <strong>Transformers Tutorials</strong><br>
+                        <a href="https://www.datacamp.com/tutorial/how-transformers-work" target="_blank">
+                            How Transformers Work – DataCamp
+                        </a>
+                    </div>
+
+                    <div class="resource-item">
+                        <span class="resource-type.docs">DOCS</span>
+                        <strong>TensorFlow Transformer Tutorial</strong><br>
+                        <a href="https://www.tensorflow.org/text/tutorials/transformer" target="_blank">
+                            TensorFlow: Transformer text tutorial
+                        </a>
+                    </div>
+
+                    <div class="resource-item">
+                        <span class="resource-type.website">WEBSITE</span>
+                        <strong>GAN Tutorials</strong><br>
+                        <a href="https://www.geeksforgeeks.org/deep-learning/generative-adversarial-network-gan/" target="_blank">
+                            Generative Adversarial Networks – GeeksforGeeks
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <footer>
+        <p>📕 Volume 3B: Advanced Deep Learning – Interactive Textbook (Skeleton)</p>
+        <p>© 2025 | Personal Learning Edition</p>
+    </footer>
+</div>
+
+</body>
+</html>

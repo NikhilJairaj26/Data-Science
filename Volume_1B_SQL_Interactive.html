@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volume 1B: SQL & Database Mastery - Interactive Textbook</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 20px;
+        }
+
+        .sidebar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .sidebar h3 {
+            color: #f5576c;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #f5576c;
+            padding-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar li {
+            margin: 8px 0;
+        }
+
+        .sidebar a {
+            color: #f5576c;
+            text-decoration: none;
+            padding: 8px 12px;
+            display: block;
+            border-radius: 5px;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+
+        .sidebar a:hover {
+            background: #f0f0f0;
+            padding-left: 20px;
+        }
+
+        .main-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            color: #f5576c;
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-left: 5px solid #f5576c;
+            padding-left: 15px;
+        }
+
+        .section h3 {
+            color: #f093fb;
+            font-size: 1.5em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .context-box {
+            background: linear-gradient(135deg, #ffe0e9 0%, #fff5f7 100%);
+            border-left: 5px solid #f5576c;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .theory-box {
+            background: #f5f5f5;
+            border: 2px solid #f093fb;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .resources-box {
+            background: #e3f2fd;
+            border-left: 5px solid #2196f3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .resources-box h4 {
+            color: #1565c0;
+            margin-bottom: 15px;
+        }
+
+        .resource-item {
+            background: white;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 3px solid #2196f3;
+        }
+
+        .resource-item strong {
+            color: #1565c0;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .resource-item a {
+            color: #2196f3;
+            text-decoration: none;
+            word-break: break-word;
+        }
+
+        .resource-item a:hover {
+            text-decoration: underline;
+        }
+
+        .resource-type {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .resource-type.video {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+
+        .resource-type.website {
+            background: #bbdefb;
+            color: #0d47a1;
+        }
+
+        .resource-type.tutorial {
+            background: #c8e6c9;
+            color: #1b5e20;
+        }
+
+        .resource-type.documentation {
+            background: #fff9c4;
+            color: #f57f17;
+        }
+
+        .exercise {
+            background: #fff3e0;
+            border-left: 5px solid #ff9800;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .exercise h4 {
+            color: #ff9800;
+            margin-bottom: 10px;
+        }
+
+        .quiz {
+            background: #e8f5e9;
+            border-left: 5px solid #4caf50;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .quiz h4 {
+            color: #4caf50;
+            margin-bottom: 15px;
+        }
+
+        .quiz-question {
+            margin: 15px 0;
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .challenge {
+            background: #fce4ec;
+            border-left: 5px solid #e91e63;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .challenge h4 {
+            color: #e91e63;
+            margin-bottom: 10px;
+        }
+
+        .difficulty {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .difficulty.easy {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .difficulty.medium {
+            background: #ffe0b2;
+            color: #e65100;
+        }
+
+        .difficulty.hard {
+            background: #ffccbc;
+            color: #d84315;
+        }
+
+        .button {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            margin: 10px 5px 10px 0;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .code-keyword { color: #ff79c6; }
+        .code-string { color: #f1fa8c; }
+        .code-number { color: #bd93f9; }
+        .code-comment { color: #6272a4; }
+
+        .diagram {
+            background: #f5f5f5;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        .keyword {
+            color: #ff79c6;
+        }
+
+        .string {
+            color: #f1fa8c;
+        }
+
+        .comment {
+            color: #6272a4;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        table th {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 10px;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            padding: 20px;
+        }
+
+        .highlight {
+            background: #fff59d;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Volume 1B: SQL & Database Mastery</h1>
+            <p>Complete Database Theory | Advanced SQL Queries | Interactive Learning with Resources</p>
+        </header>
+
+        <div class="content-wrapper">
+            <!-- SIDEBAR -->
+            <div class="sidebar">
+                <h3>📖 Contents</h3>
+                <ul>
+                    <li><a href="#intro">Introduction</a></li>
+                    <li><a href="#chapter1">Chapter 1: Database Basics</a></li>
+                    <li><a href="#section1-1">1.1 Database Architecture</a></li>
+                    <li><a href="#section1-2">1.2 RDBMS Concepts</a></li>
+                    <li><a href="#section1-3">1.3 SQL Fundamentals</a></li>
+                    <li><a href="#chapter2">Chapter 2: Advanced SQL</a></li>
+                    <li><a href="#section2-1">2.1 JOINs</a></li>
+                    <li><a href="#section2-2">2.2 Window Functions</a></li>
+                    <li><a href="#section2-3">2.3 Subqueries</a></li>
+                    <li><a href="#section2-4">2.4 Optimization</a></li>
+                    <li><a href="#resources">Resources</a></li>
+                </ul>
+
+                <h3>📊 Progress</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p id="progressText" style="font-size: 0.9em;">0% Complete</p>
+            </div>
+
+            <!-- MAIN CONTENT -->
+            <div class="main-content">
+
+                <div id="intro" class="section">
+                    <h2>Introduction to Volume 1B</h2>
+                    <div class="context-box">
+                        <strong>🎯 Learning Objectives:</strong>
+                        <ul>
+                            <li>Understand relational database architecture</li>
+                            <li>Master SELECT queries and data filtering</li>
+                            <li>Write complex JOINs for multiple tables</li>
+                            <li>Use window functions for advanced analytics</li>
+                            <li>Optimize queries for performance</li>
+                        </ul>
+                    </div>
+                    <p><strong>Duration:</strong> 4 weeks | <strong>Hours:</strong> 120+ | <strong>Difficulty:</strong> Intermediate</p>
+                </div>
+
+                <!-- CHAPTER 1 -->
+                <div id="chapter1" class="section">
+                    <h2>📚 CHAPTER 1: Database Fundamentals</h2>
+
+                    <!-- SECTION 1.1 -->
+                    <div id="section1-1">
+                        <h3>1.1 Database Architecture & Design</h3>
+
+                        <div class="theory-box">
+                            <strong>📌 Key Concepts:</strong>
+                            <p>A database is an organized collection of structured data. Relational databases organize data into tables with rows and columns, connected through relationships.</p>
+                        </div>
+
+                        <h4>Database Architecture Layers</h4>
+                        <div class="diagram">
+┌─────────────────────────────────────┐
+│     EXTERNAL LAYER (User View)      │
+│  ├─ Reports, Dashboards, Apps      │
+└─────────────────────────────────────┘
+                ↓
+┌─────────────────────────────────────┐
+│    CONCEPTUAL LAYER (Schema)        │
+│  ├─ Tables, Columns, Relationships  │
+│  ├─ Constraints, Triggers           │
+│  ├─ Stored Procedures               │
+└─────────────────────────────────────┘
+                ↓
+┌─────────────────────────────────────┐
+│     PHYSICAL LAYER (Storage)        │
+│  ├─ Indexes, File Organization      │
+│  ├─ Disk Storage, Memory            │
+│  ├─ Caching, Optimization           │
+└─────────────────────────────────────┘
+                        </div>
+
+                        <h4>Core Concepts</h4>
+                        <table>
+                            <tr>
+                                <th>Concept</th>
+                                <th>Definition</th>
+                                <th>Example</th>
+                            </tr>
+                            <tr>
+                                <td><strong>Table</strong></td>
+                                <td>A collection of rows and columns</td>
+                                <td>employees, products</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Row</strong></td>
+                                <td>One record of data</td>
+                                <td>Alice, 25, Sales</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Column</strong></td>
+                                <td>A field (attribute) in the data</td>
+                                <td>name, age, department</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Primary Key</strong></td>
+                                <td>Unique identifier for each row</td>
+                                <td>employee_id = 1</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Foreign Key</strong></td>
+                                <td>Reference to another table's PK</td>
+                                <td>dept_id references departments</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Index</strong></td>
+                                <td>Speeds up data retrieval</td>
+                                <td>Index on email for fast lookup</td>
+                            </tr>
+                        </table>
+
+                        <div class="resources-box">
+                            <h4>📚 Learn More: Database Architecture</h4>
+
+                            <div class="resource-item">
+                                <span class="resource-type documentation">Documentation</span>
+                                <strong>SQLite Official Docs</strong>
+                                <p>Database Concepts & Design</p>
+                                <a href="https://www.sqlite.org/arch.html" target="_blank">https://www.sqlite.org/arch.html</a>
+                            </div>
+
+                            <div class="resource-item">
+                                <span class="resource-type tutorial">Tutorial</span>
+                                <strong>Khan Academy: Databases</strong>
+                                <p>Comprehensive intro to relational databases</p>
+                                <a href="https://www.khanacademy.org/computing/computer-programming/sql" target="_blank">https://www.khanacademy.org/computing/computer-programming/sql</a>
+                            </div>
+
+                            <div class="resource-item">
+                                <span class="resource-type video">Video</span>
+                                <strong>YouTube: Database Design Fundamentals</strong>
+                                <p>Clear explanation of database concepts (2024)</p>
+                                <a href="https://www.youtube.com/results?search_query=database+design+fundamentals" target="_blank">https://www.youtube.com/results?search_query=database+design+fundamentals</a>
+                            </div>
+
+                            <div class="resource-item">
+                                <span class="resource-type website">Website</span>
+                                <strong>Mode Analytics SQL Tutorial</strong>
+                                <p>Interactive SQL learning platform</p>
+                                <a href="https://mode.com/sql-tutorial/" target="_blank">https://mode.com/sql-tutorial/</a>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- SECTION 1.2 -->
+                    <div id="section1-2">
+                        <h3>1.2 Relational Database Management Systems (RDBMS)</h3>
+
+                        <div class="theory-box">
+                            <strong>📌 RDBMS Overview:</strong>
+                            <p>RDBMS is software that manages relational databases. Popular systems include PostgreSQL, MySQL, SQL Server, and SQLite.</p>
+                        </div>
+
+                        <table>
+                            <tr>
+                                <th>DBMS</th>
+                                <th>Type</th>
+                                <th>Use Case</th>
+                                <th>Scalability</th>
+                            </tr>
+                            <tr>
+                                <td><strong>PostgreSQL</strong></td>
+                                <td>Open Source</td>
+                                <td>Enterprise applications</td>
+                                <td>Highly scalable</td>
+                            </tr>
+                            <tr>
+                                <td><strong>MySQL</strong></td>
+                                <td>Open Source</td>
+                                <td>Web applications</td>
+                                <td>Very scalable</td>
+                            </tr>
+                            <tr>
+                                <td><strong>SQLite</strong></td>
+                                <td>Open Source</td>
+                                <td>Mobile, embedded</td>
+                                <td>Single-user</td>
+                            </tr>
+                            <tr>
+                                <td><strong>SQL Server</strong></td>
+                                <td>Commercial</td>
+                                <td>Enterprise</td>
+                                <td>Extremely scalable</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Oracle</strong></td>
+                                <td>Commercial</td>
+                                <td>Large enterprises</td>
+                                <td>Unlimited</td>
+                            </tr>
+                        </table>
+
+                        <div class="resources-box">
+                            <h4>📚 Learn More: Choosing a Database</h4>
+
+                            <div class="resource-item">
+                                <span class="resource-type documentation">Documentation</span>
+                                <strong>PostgreSQL Official Docs</strong>
+                                <p>Industry-standard open-source database</p>
+                                <a href="https://www.postgresql.org/docs/" target="_blank">https://www.postgresql.org/docs/</a>
+                            </div>
+
+                            <div class="resource-item">
+                                <span class="resource-type documentation">Documentation</span>
+                                <strong>MySQL Official Docs</strong>
+                                <p>Popular web database</p>
+                                <a href="https://dev.mysql.com/doc/" target="_blank">https://dev.mysql.com/doc/</a>
+                            </div>
+
+                            <div class="resource-item">
+                                <span class="resource-type video">Video</span>
+                                <strong>YouTube: PostgreSQL vs MySQL vs SQLite</strong>
+                                <p>Comparison guide for choosing database</p>
+                                <a href="https://www.youtube.com/results?search_query=postgresql+vs+mysql+comparison" target="_blank">https://www.youtube.com/results?search_query=postgresql+vs+mysql+comparison</a>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- SECTION 1.3 -->
+                    <div id="section1-3">
+                        <h3>1.3 SQL Fundamentals: SELECT Queries</h3>
+
+                        <div class="theory-box">
+                            <strong>📌 SELECT Statement:</strong>
+                            <p>The fundamental SQL command used to retrieve data from a database. Structure: SELECT columns FROM table WHERE conditions ORDER BY column</p>
+                        </div>
+
+                        <h4>Basic Query Structure</h4>
+                        <div class="code-block">
+<code><span class="keyword">SELECT</span> column1, column2, column3
+<span class="keyword">FROM</span> table_name
+<span class="keyword">WHERE</span> condition
+<span class="keyword">ORDER BY</span> column1 <span class="keyword">ASC</span>
+<span class="keyword">LIMIT</span> 10;
+
+<span class="comment">-- Example: Get top 10 employees by salary</span>
+<span class="keyword">SELECT</span> name, salary, department
+<span class="keyword">FROM</span> employees
+<span class="keyword">WHERE</span> salary > 50000
+<span class="keyword">ORDER BY</span> salary <span class="keyword">DESC</span>
+<span class="keyword">LIMIT</span> 10;
+                        </code>
+                        </div>
+
+                        <h4>Filtering with WHERE</h4>
+                        <div class="code-block">
+<code><span class="comment">-- Comparison operators</span>
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> employees <span class="keyword">WHERE</span> salary > 60000;
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> employees <span class="keyword">WHERE</span> department = <span class="string">'Sales'</span>;
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> employees <span class="keyword">WHERE</span> hire_date >= <span class="string">'2023-01-01'</span>;
+
+<span class="comment">-- Logical operators</span>
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> employees 
+<span class="keyword">WHERE</span> salary > 50000 <span class="keyword">AND</span> department = <span class="string">'IT'</span>;
+
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> employees 
+<span class="keyword">WHERE</span> department IN (<span class="string">'Sales'</span>, <span class="string">'Marketing'</span>);
+
+<span class="comment">-- Pattern matching</span>
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> employees <span class="keyword">WHERE</span> name <span class="keyword">LIKE</span> <span class="string">'A%'</span>;
+                        </code>
+                        </div>
+
+                        <div class="exercise">
+                            <h4>✏️ Exercise 1.3.1: Basic SELECT Queries</h4>
+                            <p><strong>Database:</strong> employees table with columns: id, name, salary, department, hire_date</p>
+                            <ol>
+                                <li>Write a query to get all employees in 'IT' department</li>
+                                <li>Find employees with salary between 50000 and 80000</li>
+                                <li>Get the 5 highest-paid employees</li>
+                                <li>Find all employees hired in 2023</li>
+                            </ol>
+                            <button class="button" onclick="showSolutions('1.3.1')">Show Solutions</button>
+                            <div id="solutions-1.3.1" style="display:none; margin-top: 15px;">
+                                <div class="code-block">
+<code><span class="comment">-- Solution 1</span>
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> employees <span class="keyword">WHERE</span> department = <span class="string">'IT'</span>;
+
+<span class="comment">-- Solution 2</span>
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> employees 
+<span class="keyword">WHERE</span> salary <span class="keyword">BETWEEN</span> 50000 <span class="keyword">AND</span> 80000;
+
+<span class="comment">-- Solution 3</span>
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> employees 
+<span class="keyword">ORDER BY</span> salary <span class="keyword">DESC</span> 
+<span class="keyword">LIMIT</span> 5;
+
+<span class="comment">-- Solution 4</span>
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> employees 
+<span class="keyword">WHERE</span> <span class="keyword">YEAR</span>(hire_date) = 2023;
+                                </code>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="resources-box">
+                            <h4>📚 Learn More: SQL SELECT</h4>
+
+                            <div class="resource-item">
+                                <span class="resource-type website">Website</span>
+                                <strong>W3Schools SQL Tutorial</strong>
+                                <p>Interactive SQL tutorial with examples</p>
+                                <a href="https://www.w3schools.com/sql/" target="_blank">https://www.w3schools.com/sql/</a>
+                            </div>
+
+                            <div class="resource-item">
+                                <span class="resource-type tutorial">Tutorial</span>
+                                <strong>SQLZoo Interactive Lessons</strong>
+                                <p>Learn SQL by doing with interactive exercises</p>
+                                <a href="https://sqlzoo.net/" target="_blank">https://sqlzoo.net/</a>
+                            </div>
+
+                            <div class="resource-item">
+                                <span class="resource-type video">Video</span>
+                                <strong>YouTube: SQL for Beginners</strong>
+                                <p>Step-by-step SQL basics tutorial</p>
+                                <a href="https://www.youtube.com/results?search_query=sql+select+basics" target="_blank">https://www.youtube.com/results?search_query=sql+select+basics</a>
+                            </div>
+
+                            <div class="resource-item">
+                                <span class="resource-type tutorial">Tutorial</span>
+                                <strong>HackerRank SQL Practice</strong>
+                                <p>Solve SQL challenges and improve skills</p>
+                                <a href="https://www.hackerrank.com/domains/sql" target="_blank">https://www.hackerrank.com/domains/sql</a>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- CHAPTER 2 -->
+                <div id="chapter2" class="section">
+                    <h2>📊 CHAPTER 2: Advanced SQL Techniques</h2>
+
+                    <!-- SECTION 2.1 -->
+                    <div id="section2-1">
+                        <h3>2.1 JOINs - Combining Multiple Tables</h3>
+
+                        <div class="theory-box">
+                            <strong>📌 JOINs Explained:</strong>
+                            <p>JOINs combine rows from multiple tables based on related columns. Essential for relational database queries!</p>
+                        </div>
+
+                        <h4>Types of JOINs</h4>
+                        <div class="diagram">
+INNER JOIN:
+users          orders
+  ├─ id          ├─ id
+  ├─ name        ├─ user_id ──┐
+  └─ email       └─ amount    │ (Only matching)
+                               ↓
+Result: User records WITH orders only
+
+LEFT JOIN:
+users          orders
+  ├─ id          ├─ id
+  ├─ name        ├─ user_id ──┐
+  └─ email       └─ amount    │ (All from left)
+                               ↓
+Result: ALL users, NULL for those without orders
+
+FULL OUTER JOIN:
+(All from both tables)
+Result: ALL users AND ALL orders
+                        </div>
+
+                        <h4>JOIN Examples</h4>
+                        <div class="code-block">
+<code><span class="comment">-- INNER JOIN: Only matching records</span>
+<span class="keyword">SELECT</span> u.name, o.order_id, o.amount
+<span class="keyword">FROM</span> users u
+<span class="keyword">INNER JOIN</span> orders o <span class="keyword">ON</span> u.id = o.user_id;
+
+<span class="comment">-- LEFT JOIN: All users + their orders</span>
+<span class="keyword">SELECT</span> u.name, <span class="keyword">COUNT</span>(o.id) <span class="keyword">as</span> order_count
+<span class="keyword">FROM</span> users u
+<span class="keyword">LEFT JOIN</span> orders o <span class="keyword">ON</span> u.id = o.user_id
+<span class="keyword">GROUP BY</span> u.id, u.name;
+
+<span class="comment">-- Multiple JOINs</span>
+<span class="keyword">SELECT</span> u.name, o.order_id, p.product_name
+<span class="keyword">FROM</span> users u
+<span class="keyword">LEFT JOIN</span> orders o <span class="keyword">ON</span> u.id = o.user_id
+<span class="keyword">LEFT JOIN</span> products p <span class="keyword">ON</span> o.product_id = p.id;
+                        </code>
+                        </div>
+
+                        <div class="resources-box">
+                            <h4>📚 Learn More: SQL JOINs</h4>
+
+                            <div class="resource-item">
+                                <span class="resource-type tutorial">Tutorial</span>
+                                <strong>SQL JOINs Visualizer</strong>
+                                <p>Visual explanation of different JOIN types</p>
+                                <a href="https://www.codeproject.com/Articles/33052/Visual-Representation-of-SQL-Joins" target="_blank">https://www.codeproject.com/Articles/33052/Visual-Representation-of-SQL-Joins</a>
+                            </div>
+
+                            <div class="resource-item">
+                                <span class="resource-type video">Video</span>
+                                <strong>YouTube: SQL JOINs Explained</strong>
+                                <p>Comprehensive JOIN tutorial with examples</p>
+                                <a href="https://www.youtube.com/results?search_query=sql+joins+explained" target="_blank">https://www.youtube.com/results?search_query=sql+joins+explained</a>
+                            </div>
+
+                            <div class="resource-item">
+                                <span class="resource-type website">Website</span>
+                                <strong>Mode Analytics: SQL JOINs</strong>
+                                <p>Interactive JOIN lessons</p>
+                                <a href="https://mode.com/sql-tutorial/sql-joins/" target="_blank">https://mode.com/sql-tutorial/sql-joins/</a>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- SECTION 2.2 -->
+                    <div id="section2-2">
+                        <h3>2.2 Window Functions for Advanced Analytics</h3>
+
+                        <div class="theory-box">
+                            <strong>📌 Window Functions:</strong>
+                            <p>Perform calculations across sets of rows while maintaining row-by-row context. Powerful for analytics!</p>
+                        </div>
+
+                        <h4>Common Window Functions</h4>
+                        <div class="code-block">
+<code><span class="comment">-- ROW_NUMBER: Unique rank, no gaps</span>
+<span class="keyword">SELECT</span> name, salary,
+  <span class="keyword">ROW_NUMBER</span>() <span class="keyword">OVER</span> (<span class="keyword">ORDER BY</span> salary <span class="keyword">DESC</span>) <span class="keyword">as</span> rank
+<span class="keyword">FROM</span> employees;
+
+<span class="comment">-- RANK: Same rank for ties, gaps exist</span>
+<span class="keyword">SELECT</span> name, salary,
+  <span class="keyword">RANK</span>() <span class="keyword">OVER</span> (<span class="keyword">ORDER BY</span> salary <span class="keyword">DESC</span>) <span class="keyword">as</span> rank
+<span class="keyword">FROM</span> employees;
+
+<span class="comment">-- LAG/LEAD: Access previous/next row</span>
+<span class="keyword">SELECT</span> name, salary,
+  <span class="keyword">LAG</span>(salary) <span class="keyword">OVER</span> (<span class="keyword">ORDER BY</span> hire_date) <span class="keyword">as</span> prev_salary,
+  <span class="keyword">LEAD</span>(salary) <span class="keyword">OVER</span> (<span class="keyword">ORDER BY</span> hire_date) <span class="keyword">as</span> next_salary
+<span class="keyword">FROM</span> employees;
+
+<span class="comment">-- Running SUM: Cumulative total</span>
+<span class="keyword">SELECT</span> date, sales,
+  <span class="keyword">SUM</span>(sales) <span class="keyword">OVER</span> (<span class="keyword">ORDER BY</span> date) <span class="keyword">as</span> cumulative_sales
+<span class="keyword">FROM</span> daily_sales;
+                        </code>
+                        </div>
+
+                        <div class="resources-box">
+                            <h4>📚 Learn More: Window Functions</h4>
+
+                            <div class="resource-item">
+                                <span class="resource-type documentation">Documentation</span>
+                                <strong>PostgreSQL Window Functions</strong>
+                                <p>Official documentation with examples</p>
+                                <a href="https://www.postgresql.org/docs/current/functions-window.html" target="_blank">https://www.postgresql.org/docs/current/functions-window.html</a>
+                            </div>
+
+                            <div class="resource-item">
+                                <span class="resource-type tutorial">Tutorial</span>
+                                <strong>Mode Analytics: Window Functions</strong>
+                                <p>Interactive lesson on window functions</p>
+                                <a href="https://mode.com/sql-tutorial/sql-window-functions/" target="_blank">https://mode.com/sql-tutorial/sql-window-functions/</a>
+                            </div>
+
+                            <div class="resource-item">
+                                <span class="resource-type video">Video</span>
+                                <strong>YouTube: SQL Window Functions Tutorial</strong>
+                                <p>Complete guide to window functions</p>
+                                <a href="https://www.youtube.com/results?search_query=sql+window+functions+tutorial" target="_blank">https://www.youtube.com/results?search_query=sql+window+functions+tutorial</a>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- SECTION 2.3 -->
+                    <div id="section2-3">
+                        <h3>2.3 Subqueries and Common Table Expressions (CTEs)</h3>
+
+                        <div class="code-block">
+<code><span class="comment">-- Subquery in WHERE clause</span>
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> employees
+<span class="keyword">WHERE</span> salary > (<span class="keyword">SELECT</span> <span class="keyword">AVG</span>(salary) <span class="keyword">FROM</span> employees);
+
+<span class="comment">-- CTE (Common Table Expression) - More readable!</span>
+<span class="keyword">WITH</span> avg_salary_cte <span class="keyword">AS</span> (
+  <span class="keyword">SELECT</span> <span class="keyword">AVG</span>(salary) <span class="keyword">as</span> avg_sal <span class="keyword">FROM</span> employees
+)
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> employees
+<span class="keyword">WHERE</span> salary > (SELECT avg_sal FROM avg_salary_cte);
+
+<span class="comment">-- Multiple CTEs</span>
+<span class="keyword">WITH</span> sales_2023 <span class="keyword">AS</span> (
+  <span class="keyword">SELECT</span> * <span class="keyword">FROM</span> sales <span class="keyword">WHERE</span> <span class="keyword">YEAR</span>(date) = 2023
+),
+top_products <span class="keyword">AS</span> (
+  <span class="keyword">SELECT</span> product_id, <span class="keyword">SUM</span>(amount) <span class="keyword">as</span> total
+  <span class="keyword">FROM</span> sales_2023
+  <span class="keyword">GROUP BY</span> product_id
+  <span class="keyword">ORDER BY</span> total <span class="keyword">DESC</span>
+  <span class="keyword">LIMIT</span> 10
+)
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> top_products;
+                        </code>
+                        </div>
+
+                    </div>
+
+                    <!-- SECTION 2.4 -->
+                    <div id="section2-4">
+                        <h3>2.4 Query Optimization & Performance</h3>
+
+                        <div class="theory-box">
+                            <strong>📌 Optimization Tips:</strong>
+                            <ul>
+                                <li>Use indexes on frequently searched columns</li>
+                                <li>Avoid SELECT * - specify needed columns</li>
+                                <li>Use EXPLAIN to analyze query performance</li>
+                                <li>Denormalize strategically for read performance</li>
+                                <li>Cache query results when appropriate</li>
+                            </ul>
+                        </div>
+
+                        <div class="code-block">
+<code><span class="comment">-- EXPLAIN: See how database executes query</span>
+<span class="keyword">EXPLAIN</span> <span class="keyword">SELECT</span> * <span class="keyword">FROM</span> employees 
+<span class="keyword">WHERE</span> department = <span class="string">'IT'</span>;
+
+<span class="comment">-- Create index for faster lookups</span>
+<span class="keyword">CREATE INDEX</span> idx_dept <span class="keyword">ON</span> employees(department);
+
+<span class="comment">-- Bad: SELECT * (gets unnecessary data)</span>
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> employees <span class="keyword">WHERE</span> department = <span class="string">'IT'</span>;
+
+<span class="comment">-- Good: Select only needed columns</span>
+<span class="keyword">SELECT</span> id, name, email <span class="keyword">FROM</span> employees 
+<span class="keyword">WHERE</span> department = <span class="string">'IT'</span>;
+                        </code>
+                        </div>
+
+                        <div class="resources-box">
+                            <h4>📚 Learn More: Query Optimization</h4>
+
+                            <div class="resource-item">
+                                <span class="resource-type documentation">Documentation</span>
+                                <strong>PostgreSQL Performance Tips</strong>
+                                <p>Official guide to query optimization</p>
+                                <a href="https://www.postgresql.org/docs/current/using-explain.html" target="_blank">https://www.postgresql.org/docs/current/using-explain.html</a>
+                            </div>
+
+                            <div class="resource-item">
+                                <span class="resource-type tutorial">Tutorial</span>
+                                <strong>Use The Index, Luke!</strong>
+                                <p>Comprehensive guide to database indexing</p>
+                                <a href="https://use-the-index-luke.com/" target="_blank">https://use-the-index-luke.com/</a>
+                            </div>
+
+                            <div class="resource-item">
+                                <span class="resource-type video">Video</span>
+                                <strong>YouTube: SQL Query Optimization</strong>
+                                <p>Learn to write fast SQL queries</p>
+                                <a href="https://www.youtube.com/results?search_query=sql+query+optimization" target="_blank">https://www.youtube.com/results?search_query=sql+query+optimization</a>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- RESOURCES SECTION -->
+                <div id="resources" class="section">
+                    <h2>📚 Complete Resource Library</h2>
+
+                    <div class="resources-box">
+                        <h3>🌐 Essential Websites</h3>
+
+                        <div class="resource-item">
+                            <span class="resource-type website">Website</span>
+                            <strong>SQLZoo - Interactive SQL Tutorial</strong>
+                            <p>Learn SQL by writing queries directly in your browser</p>
+                            <a href="https://sqlzoo.net/" target="_blank">https://sqlzoo.net/</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type website">Website</span>
+                            <strong>Mode Analytics SQL Tutorial</strong>
+                            <p>Free, comprehensive SQL tutorial platform</p>
+                            <a href="https://mode.com/sql-tutorial/" target="_blank">https://mode.com/sql-tutorial/</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type website">Website</span>
+                            <strong>W3Schools SQL Tutorial</strong>
+                            <p>Beginner-friendly reference with examples</p>
+                            <a href="https://www.w3schools.com/sql/" target="_blank">https://www.w3schools.com/sql/</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type website">Website</span>
+                            <strong>LeetCode Database Problems</strong>
+                            <p>Practice SQL problems for interviews</p>
+                            <a href="https://leetcode.com/problemset/database/" target="_blank">https://leetcode.com/problemset/database/</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type website">Website</span>
+                            <strong>HackerRank SQL Challenges</strong>
+                            <p>Solve SQL challenges and improve skills</p>
+                            <a href="https://www.hackerrank.com/domains/sql" target="_blank">https://www.hackerrank.com/domains/sql</a>
+                        </div>
+                    </div>
+
+                    <div class="resources-box" style="border-left-color: #ff6f00; margin-top: 20px;">
+                        <h3>🎥 YouTube Channels & Videos</h3>
+
+                        <div class="resource-item">
+                            <span class="resource-type video">Video Series</span>
+                            <strong>SQL for Beginners by Programming with Mosh</strong>
+                            <p>Comprehensive SQL fundamentals course</p>
+                            <a href="https://www.youtube.com/results?search_query=sql+for+beginners+programming+with+mosh" target="_blank">https://www.youtube.com/results?search_query=sql+for+beginners</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type video">Video</span>
+                            <strong>Advanced SQL Tutorial by Corey Schafer</strong>
+                            <p>Deep dive into advanced SQL concepts</p>
+                            <a href="https://www.youtube.com/results?search_query=advanced+sql+corey+schafer" target="_blank">https://www.youtube.com/results?search_query=advanced+sql</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type video">Video</span>
+                            <strong>Database Design by Caleb Curry</strong>
+                            <p>Learn proper database design principles</p>
+                            <a href="https://www.youtube.com/results?search_query=database+design+tutorial" target="_blank">https://www.youtube.com/results?search_query=database+design</a>
+                        </div>
+                    </div>
+
+                    <div class="resources-box" style="border-left-color: #f9a825; margin-top: 20px;">
+                        <h3>📖 Official Documentation</h3>
+
+                        <div class="resource-item">
+                            <span class="resource-type documentation">Documentation</span>
+                            <strong>PostgreSQL Official Manual</strong>
+                            <p>Complete reference for PostgreSQL</p>
+                            <a href="https://www.postgresql.org/docs/" target="_blank">https://www.postgresql.org/docs/</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type documentation">Documentation</span>
+                            <strong>MySQL Documentation</strong>
+                            <p>Complete MySQL reference</p>
+                            <a href="https://dev.mysql.com/doc/" target="_blank">https://dev.mysql.com/doc/</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type documentation">Documentation</span>
+                            <strong>SQLite Documentation</strong>
+                            <p>SQLite reference and guides</p>
+                            <a href="https://www.sqlite.org/docs.html" target="_blank">https://www.sqlite.org/docs.html</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type documentation">Documentation</span>
+                            <strong>Microsoft SQL Server Docs</strong>
+                            <p>SQL Server official documentation</p>
+                            <a href="https://learn.microsoft.com/en-us/sql/" target="_blank">https://learn.microsoft.com/en-us/sql/</a>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- CHALLENGES -->
+                <div class="section">
+                    <h2>💡 Coding Challenges</h2>
+
+                    <div class="challenge">
+                        <h4>Challenge 1: Sales Analysis</h4>
+                        <span class="difficulty medium">⭐⭐⭐ Medium | 30 min</span>
+                        <p><strong>Task:</strong> Write SQL to find:</p>
+                        <ul>
+                            <li>Top 5 customers by total spending</li>
+                            <li>Average order value per month</li>
+                            <li>Products with highest profit margin</li>
+                        </ul>
+                        <button class="button" onclick="alert('Challenge 1 solutions coming soon!')">View Solutions</button>
+                    </div>
+
+                    <div class="challenge">
+                        <h4>Challenge 2: Employee Analytics</h4>
+                        <span class="difficulty hard">⭐⭐⭐⭐ Hard | 1 hour</span>
+                        <p><strong>Task:</strong> Analyze employee data:</p>
+                        <ul>
+                            <li>Department with highest average salary</li>
+                            <li>Employees earning more than their manager</li>
+                            <li>Salary percentile by department</li>
+                        </ul>
+                        <button class="button" onclick="alert('Challenge 2 solutions coming soon!')">View Solutions</button>
+                    </div>
+                </div>
+
+                <!-- MINI PROJECT -->
+                <div class="project" style="background: linear-gradient(135deg, #f09300 0%, #f5576c 100%); border: none; color: white;">
+                    <h2 style="color: white; border-left-color: white;">🎮 Capstone Project: Business Intelligence Dashboard</h2>
+                    <p><strong>Build complex SQL queries for:</strong></p>
+                    <ul>
+                        <li>Revenue trends over time</li>
+                        <li>Customer segmentation analysis</li>
+                        <li>Product performance metrics</li>
+                        <li>Inventory optimization</li>
+                        <li>Forecasting models</li>
+                    </ul>
+                    <button class="button" onclick="alert('Capstone project guide coming soon!')">Get Started</button>
+                </div>
+
+            </div>
+
+        </div>
+
+        <footer>
+            <p>📊 Volume 1B: SQL & Database Mastery | Interactive Textbook</p>
+            <p>With Complete Resource Links & Video Tutorials</p>
+            <p>© 2025 | All Rights Reserved</p>
+        </footer>
+    </div>
+
+    <script>
+        function showSolutions(id) {
+            const element = document.getElementById(`solutions-${id}`);
+            element.style.display = element.style.display === 'none' ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>

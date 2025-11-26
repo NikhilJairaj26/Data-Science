@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Quick Reference – All Volumes (Searchable)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <style>
+    body{
+      font-family:Segoe UI,Tahoma,Arial,sans-serif;
+      background:linear-gradient(135deg,#667eea,#764ba2);
+      color:#333;
+      margin:0;
+    }
+    .wrap{max-width:1200px;margin:0 auto;padding:24px}
+    header{color:#fff;margin:0 0 16px}
+    header a{color:#fff;text-decoration:none;margin-right:12px}
+    header h1{margin:0 0 6px}
+    .top{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      margin-top:8px;
+    }
+    input[type="search"]{
+      flex:1;
+      min-width:260px;
+      padding:10px;
+      border:1px solid #ccc;
+      border-radius:6px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+      margin-top:12px;
+    }
+    .card{
+      background:#fff;
+      border-radius:10px;
+      box-shadow:0 6px 18px rgba(0,0,0,.12);
+      padding:16px;
+    }
+    .card h3{margin:0 0 8px}
+    .sec{
+      border-top:1px solid #eee;
+      padding-top:10px;
+      margin-top:10px;
+    }
+    pre{
+      background:#263238;
+      color:#eceff1;
+      padding:12px;
+      border-radius:8px;
+      overflow:auto;
+      font-size:0.9rem;
+      line-height:1.4;
+    }
+    code{font-family:Consolas,Monaco,monospace}
+    ul{margin:0;padding-left:18px}
+    .muted{color:#666;font-size:.9rem}
+    .col-span{grid-column:1/-1}
+    .note{
+      background:#e3f2fd;
+      border-left:5px solid #1e88e5;
+      border-radius:6px;
+      padding:10px;
+      margin:10px 0;
+    }
+    @media (max-width:920px){
+      .grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>⚡ Quick Reference (All Volumes, Searchable)</h1>
+    <p>
+      <a href="index.html">🏠 Home</a>
+      <a href="Interviews/index.html">🎯 Interviews</a>
+      <a href="Solutions/index.html">🧩 Solutions</a>
+    </p>
+    <div class="top">
+      <input id="q" type="search"
+             placeholder="Type to filter: Transformers, ROC‑AUC, GroupBy, Docker, AMP, Cosine LR…">
+      <span class="muted">Search filters titles, bullets, and code.</span>
+    </div>
+  </header>
+
+  <main id="grid" class="grid">
+
+    <!-- 1A Python -->
+    <section class="card" data-vol="1A">
+      <h3>1A — Python Fundamentals</h3>
+      <div class="sec"><strong>Key ideas.</strong>
+        <ul>
+          <li>Idioms: comprehensions, unpacking, enumerate/zip, context managers.</li>
+          <li>Quality: type hints, dataclasses, logging; argparse for CLIs.</li>
+          <li>Patterns: EAFP (try/except) for I/O; <code>lru_cache</code> for pure functions.</li>
+        </ul>
+      </div>
+      <div class="sec"><strong>Minimal syntax.</strong>
+        <pre><code>from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+
+@dataclass
+class Row:
+    a: int
+    b: float
+    tag: str = ""
+
+@lru_cache(None)
+def fib(n: int) -> int:
+    return n if n &lt; 2 else fib(n - 1) + fib(n - 2)
+
+with Path("data.txt").open(encoding="utf-8") as f:
+    text = f.read()</code></pre>
+      </div>
+    </section>
+
+    <!-- 1B SQL -->
+    <section class="card" data-vol="1B">
+      <h3>1B — SQL &amp; Databases</h3>
+      <div class="sec"><strong>Key ideas.</strong>
+        <ul>
+          <li>Joins (INNER/LEFT/RIGHT), window functions for ranking/rollups.</li>
+          <li>Indexes on join keys and selective predicates; use EXPLAIN plans.</li>
+          <li>Transactions &amp; isolation; CTEs for readable multi‑step queries.</li>
+        </ul>
+      </div>
+      <div class="sec"><strong>Minimal syntax.</strong>
+        <pre><code>-- Top-K per customer
+SELECT *
+FROM (
+    SELECT t.*,
+           ROW_NUMBER() OVER (PARTITION BY cust ORDER BY score DESC) AS rn
+    FROM scores t
+) q
+WHERE rn &lt;= 3;
+
+-- Running total
+SELECT t.*,
+       SUM(amount) OVER (PARTITION BY acct ORDER BY ts) AS run_amt
+FROM tx t;</code></pre>
+      </div>
+    </section>
+
+    <!-- 1C Pandas -->
+    <section class="card" data-vol="1C">
+      <h3>1C — Pandas</h3>
+      <div class="sec"><strong>Key ideas.</strong>
+        <ul>
+          <li>Method chaining: <code>assign</code>/<code>pipe</code>; avoid <code>apply</code> if vectorizable.</li>
+          <li><code>groupby</code>-<code>agg</code>; merge/join; categorical dtypes; datetime handling.</li>
+          <li>Memory‑aware dtypes; reproducible sampling; missing data policy.</li>
+        </ul>
+      </div>
+      <div class="sec"><strong>Minimal syntax.</strong>
+        <pre><code>df2 = (
+    df.assign(total=df["q"] * df["p"])
+      .groupby("cust", as_index=False)["total"].sum()
+      .sort_values("total", ascending=False)
+)
+df["cat"] = df["cat"].astype("category")</code></pre>
+      </div>
+    </section>
+
+    <!-- 1D NumPy -->
+    <section class="card" data-vol="1D">
+      <h3>1D — NumPy &amp; Linear Algebra</h3>
+      <div class="sec"><strong>Key ideas.</strong>
+        <ul>
+          <li>Vectorization and broadcasting; views vs copies; random seeds.</li>
+          <li>Linear algebra: matmul, norms, eig/SVD; numerical stability.</li>
+        </ul>
+      </div>
+      <div class="sec"><strong>Minimal syntax.</strong>
+        <pre><code>A = np.random.randn(1000, 256)
+B = np.random.randn(256, 64)
+C = A @ B  # BLAS-accelerated
+
+mu = A.mean(0, keepdims=True)
+sd = A.std(0, ddof=1, keepdims=True)
+A_std = (A - mu) / sd  # broadcasting</code></pre>
+      </div>
+    </section>
+
+    <!-- 1E MongoDB -->
+    <section class="card" data-vol="1E">
+      <h3>1E — MongoDB &amp; NoSQL</h3>
+      <div class="sec"><strong>Key ideas.</strong>
+        <ul>
+          <li>Aggregation pipeline (<code>$match → $group → $project → $sort</code>).</li>
+          <li>Schema design: embed vs reference; compound indexes; TTL collections.</li>
+        </ul>
+      </div>
+      <div class="sec"><strong>Minimal pipeline.</strong>
+        <pre><code>[
+  {"$match": {"event": "purchase"}},
+  {"$group": {"_id": "$cust", "spend": {"$sum": "$amount"}}},
+  {"$project": {"cust": "$_id", "spend": 1, "_id": 0}},
+  {"$sort": {"spend": -1}}
+]</code></pre>
+      </div>
+    </section>
+
+    <!-- 1F Feature Engineering -->
+    <section class="card" data-vol="1F">
+      <h3>1F — Feature Engineering</h3>
+      <div class="sec"><strong>Key ideas.</strong>
+        <ul>
+          <li>Leakage checks; consistent preprocessing across splits.</li>
+          <li>Scaling (standard/robust/min‑max), encoding (one‑hot/ordinal/target).</li>
+          <li>Cyclical date encodings; interactions; smart binning.</li>
+        </ul>
+      </div>
+      <div class="sec"><strong>Minimal pipeline.</strong>
+        <pre><code>from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+
+pre = ColumnTransformer([
+    ("num", StandardScaler(), num_cols),
+    ("cat", OneHotEncoder(handle_unknown="ignore"), cat_cols),
+])</code></pre>
+      </div>
+    </section>
+
+    <!-- 2A ML Basics -->
+    <section class="card" data-vol="2A">
+      <h3>2A — ML: Regression &amp; Classification</h3>
+      <div class="sec"><strong>Key ideas.</strong>
+        <ul>
+          <li>Workflow: frame → audit → split → baseline → CV → metrics → error analysis.</li>
+          <li>Metrics: RMSE/MAE/R²; Precision/Recall/F1/ROC‑AUC/PR‑AUC; calibration.</li>
+          <li>Baselines: regularized linear/logistic with proper scaling.</li>
+        </ul>
+      </div>
+      <div class="sec"><strong>Minimal baselines.</strong>
+        <pre><code>from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import Ridge, LogisticRegression
+
+reg = make_pipeline(
+    StandardScaler(with_mean=False),
+    Ridge(alpha=1.0),
+)
+
+clf = make_pipeline(
+    StandardScaler(with_mean=False),
+    LogisticRegression(max_iter=2000, class_weight="balanced"),
+)</code></pre>
+      </div>
+    </section>
+
+    <!-- 2B Advanced ML -->
+    <section class="card" data-vol="2B">
+      <h3>2B — Advanced ML Algorithms</h3>
+      <div class="sec"><strong>Key ideas.</strong>
+        <ul>
+          <li>Ensembles: RF (variance), boosting (bias); early stopping.</li>
+          <li>Permutation importance; tree SHAP; CV stability checks.</li>
+          <li>Tuning: coarse (log‑spaced) → refine; leakage monitoring.</li>
+        </ul>
+      </div>
+      <div class="sec"><strong>Minimal RF.</strong>
+        <pre><code>from sklearn.ensemble import RandomForestClassifier
+
+rf = RandomForestClassifier(
+    n_estimators=500,
+    n_jobs=-1,
+    random_state=42,
+    oob_score=True,
+)</code></pre>
+      </div>
+    </section>
+
+    <!-- 3A Deep Learning Fundamentals -->
+    <section class="card" data-vol="3A">
+      <h3>3A — Deep Learning Fundamentals</h3>
+      <div class="sec"><strong>Key ideas.</strong>
+        <ul>
+          <li>MLPs: init/norm, activations; cross‑entropy vs MSE; dropout/weight decay.</li>
+          <li>CNNs: conv/pooling/padding; transfer learning; augmentation; early stop.</li>
+          <li>RNNs: LSTM/GRU; masking/padding; teacher forcing; sequence metrics.</li>
+        </ul>
+      </div>
+      <div class="sec"><strong>Keras fit + callbacks.</strong>
+        <pre><code>import tensorflow as tf
+from tensorflow.keras import layers, models
+from tensorflow.keras.callbacks import (
+    ReduceLROnPlateau,
+    EarlyStopping,
+    ModelCheckpoint,
+)
+
+model = models.Sequential([
+    layers.Input((784,)),
+    layers.Dense(256, activation="relu"),
+    layers.Dense(10, activation="softmax"),
+])
+
+model.compile(
+    optimizer=tf.keras.optimizers.Adam(1e-3),
+    loss="sparse_categorical_crossentropy",
+    metrics=["accuracy"],
+)
+
+callbacks = [
+    ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=2),
+    EarlyStopping(monitor="val_loss", patience=4, restore_best_weights=True),
+    ModelCheckpoint("best.keras", save_best_only=True),
+]
+
+model.fit(
+    x_train, y_train,
+    validation_split=0.1,
+    epochs=30,
+    batch_size=128,
+    callbacks=callbacks,
+)</code></pre>
+        <p class="muted">
+          Built‑in training methods plus callbacks are the standard Keras workflow.
+        </p>
+      </div>
+    </section>
+
+    <!-- 3B Advanced DL -->
+    <section class="card" data-vol="3B">
+      <h3>3B — Advanced Deep Learning</h3>
+      <div class="sec"><strong>Transformers (core).</strong>
+        <ul>
+          <li>Self‑attention (Q/K/V, scaled dot‑product), multi‑head, positional encodings.</li>
+          <li>Stacks: encoder‑only (BERT), decoder‑only (GPT), encoder‑decoder (seq2seq).</li>
+        </ul>
+        <pre><code># PyTorch MultiheadAttention (skeleton)
+attn = torch.nn.MultiheadAttention(
+    embed_dim=d_model,
+    num_heads=num_heads,
+    batch_first=True,
+)</code></pre>
+      </div>
+      <div class="sec"><strong>Generative (VAE/GAN).</strong>
+        <ul>
+          <li>VAE: reconstruction + KL; smooth latent spaces.</li>
+          <li>GAN: generator vs discriminator; start from a DCGAN‑style baseline.</li>
+        </ul>
+      </div>
+      <div class="sec"><strong>Training at scale.</strong>
+        <ul>
+          <li>AMP (fp16/bfloat16), distributed training for throughput.</li>
+          <li>Schedulers: Cosine, ReduceLROnPlateau, One‑Cycle; LR warmup for large batches.</li>
+        </ul>
+        <pre><code># PyTorch: Adam + Cosine schedule
+opt = torch.optim.Adam(model.parameters(), lr=3e-4, weight_decay=1e-4)
+sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=20)</code></pre>
+      </div>
+    </section>
+
+    <!-- MLOps -->
+    <section class="card col-span" data-vol="6A">
+      <h3>MLOps &amp; Deployment (forward‑looking)</h3>
+      <div class="sec"><strong>Key ideas.</strong>
+        <ul>
+          <li>Reproducible builds; serving (FastAPI/Flask); containerization (Docker).</li>
+          <li>Registries, CI/CD, monitoring (drift/perf), retraining triggers.</li>
+        </ul>
+      </div>
+      <div class="sec"><strong>Minimal FastAPI + Docker.</strong>
+        <pre><code>from fastapi import FastAPI
+import joblib, numpy as np
+
+app = FastAPI()
+model = joblib.load("model.joblib")
+
+@app.post("/predict")
+def predict(payload: dict):
+    x = np.array(payload["features"]).reshape(1, -1)
+    return {"pred": model.predict(x).tolist()}
+
+# Dockerfile (sketch)
+# FROM python:3.11-slim
+# COPY . /app
+# WORKDIR /app
+# RUN pip install -r requirements.txt
+# CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8080"]</code></pre>
+      </div>
+    </section>
+
+    <!-- Interview skim -->
+    <section class="card col-span" data-vol="IX">
+      <h3>Interview skim (2–3‑line answers)</h3>
+      <ul>
+        <li>Bias vs variance; precision vs recall trade‑offs; probability calibration.</li>
+        <li>Window functions vs GROUP BY; preventing leakage; stratified/time‑based splits.</li>
+        <li>CNN transfer learning; Transformer intuition; VAE vs GAN; AMP rationale.</li>
+      </ul>
+    </section>
+
+    <!-- Deep-dive links -->
+    <section class="card col-span">
+      <h3>Deep‑dive links (open when needed)</h3>
+      <ul>
+        <li>
+          PyTorch optimizers &amp; schedulers:
+          <a href="https://pytorch.org/docs/stable/optim.html" target="_blank" rel="noreferrer">
+            https://pytorch.org/docs/stable/optim.html
+          </a>
+        </li>
+        <li>
+          Keras built‑in training &amp; callbacks:
+          <a href="https://keras.io/guides/training_with_built_in_methods/" target="_blank" rel="noreferrer">
+            https://keras.io/guides/training_with_built_in_methods/
+          </a>
+        </li>
+        <li>
+          Transformer tutorial (TensorFlow Text):
+          <a href="https://www.tensorflow.org/text/tutorials/transformer" target="_blank" rel="noreferrer">
+            https://www.tensorflow.org/text/tutorials/transformer
+          </a>
+        </li>
+      </ul>
+      <p class="muted">Use these for full API details and worked examples.</p>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // Lightweight client-side search
+  const q = document.getElementById('q');
+  const cards = Array.from(document.querySelectorAll('.card'));
+
+  q.addEventListener('input', () => {
+    const s = q.value.toLowerCase();
+    cards.forEach(c => {
+      if (!s) {
+        c.style.display = '';
+        return;
+      }
+      const txt = c.innerText.toLowerCase();
+      c.style.display = txt.includes(s) ? '' : 'none';
+    });
+  });
+</script>
+</body>
+</html>

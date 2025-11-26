@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Solution – 3B Challenge 4.2.1: GAN Stability Tweaks</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <style>
+    body{
+      font-family:Segoe UI,Tahoma,Arial,sans-serif;
+      background:linear-gradient(135deg,#667eea,#764ba2);
+      color:#333;
+      margin:0;
+    }
+    .wrap{
+      max-width:960px;
+      margin:0 auto;
+      padding:24px;
+    }
+    header{
+      color:#fff;
+      margin:0 0 16px;
+    }
+    header a{
+      color:#fff;
+      text-decoration:none;
+      margin-right:12px;
+    }
+    .card{
+      background:#fff;
+      border-radius:10px;
+      box-shadow:0 6px 18px rgba(0,0,0,.12);
+      padding:16px;
+      margin:0 0 16px;
+    }
+    pre{
+      background:#263238;
+      color:#eceff1;
+      padding:12px;
+      border-radius:8px;
+      overflow:auto;
+      font-size:0.9rem;
+      line-height:1.4;
+    }
+    code{
+      font-family:Consolas,Monaco,monospace;
+    }
+    .muted{
+      color:#666;
+      font-size:.9rem;
+    }
+    .btn{
+      display:inline-block;
+      background:#667eea;
+      color:#fff;
+      padding:8px 12px;
+      border-radius:6px;
+      text-decoration:none;
+      margin-top:8px;
+    }
+    .btn:hover{
+      background:#5565d4;
+    }
+    ul{padding-left:20px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧩 3B – Challenge 4.2.1: GAN Stability Tweaks</h1>
+    <p>
+      <a href="../../index.html">🏠 Home</a>
+      <a href="../index.html">🧭 Solution Bank</a>
+      <a href="../../Volume_3B_Advanced_Deep_Learning.html">📘 Open Volume 3B</a>
+    </p>
+  </header>
+
+  <section class="card">
+    <h3>Problem</h3>
+    <p>
+      A vanilla GAN for image generation is unstable: the discriminator saturates,
+      gradients vanish, and the generator collapses to a few modes.
+      Propose concrete architectural and training tweaks to stabilize training
+      and improve sample diversity.
+    </p>
+  </section>
+
+  <section class="card">
+    <h3>Key tweaks in code (PyTorch‑style)</h3>
+    <pre><code>import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+# Example DCGAN-like discriminator with spectral norm and label smoothing
+
+class Discriminator(nn.Module):
+    def __init__(self, img_channels=3):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.utils.spectral_norm(
+                nn.Conv2d(img_channels, 64, 4, 2, 1)
+            ),
+            nn.LeakyReLU(0.2, inplace=True),
+
+            nn.utils.spectral_norm(
+                nn.Conv2d(64, 128, 4, 2, 1)
+            ),
+            nn.BatchNorm2d(128),
+            nn.LeakyReLU(0.2, inplace=True),
+
+            nn.utils.spectral_norm(
+                nn.Conv2d(128, 256, 4, 2, 1)
+            ),
+            nn.BatchNorm2d(256),
+            nn.LeakyReLU(0.2, inplace=True),
+
+            nn.Conv2d(256, 1, 4, 1, 0)
+        )
+
+    def forward(self, x):
+        return self.net(x).view(-1)</code></pre>
+    <p class="muted">
+      Spectral normalization and batch normalization in the discriminator
+      help enforce Lipschitz‑like constraints and stabilize gradients,
+      which reduces mode collapse and training explosions. [web:104][web:106][web:110]
+    </p>
+  </section>
+
+  <section class="card">
+    <h3>Losses with label smoothing and noisy targets</h3>
+    <pre><code>def d_loss_fn(discriminator, real_images, fake_images, device):
+    # One-sided label smoothing for real labels
+    real_labels = torch.empty(real_images.size(0), device=device).uniform_(0.8, 1.0)
+    fake_labels = torch.zeros(fake_images.size(0), device=device)
+
+    real_logits = discriminator(real_images)
+    fake_logits = discriminator(fake_images.detach())
+
+    real_loss = F.binary_cross_entropy_with_logits(real_logits, real_labels)
+    fake_loss = F.binary_cross_entropy_with_logits(fake_logits, fake_labels)
+
+    return real_loss + fake_loss
+
+def g_loss_fn(discriminator, fake_images, device):
+    # Generator tries to fool D into outputting "real" labels ~1.0
+    target_labels = torch.ones(fake_images.size(0), device=device)
+    logits = discriminator(fake_images)
+    return F.binary_cross_entropy_with_logits(logits, target_labels)</code></pre>
+    <p class="muted">
+      One‑sided label smoothing and small label noise make the discriminator
+      less overconfident, which empirically improves GAN stability and sample
+      quality. [web:102][web:108][web:109]
+    </p>
+  </section>
+
+  <section class="card">
+    <h3>Optional: WGAN‑GP style gradient penalty</h3>
+    <pre><code>def gradient_penalty(discriminator, real_images, fake_images, device, lambda_gp=10.0):
+    batch_size = real_images.size(0)
+    epsilon = torch.rand(batch_size, 1, 1, 1, device=device)
+    interpolated = epsilon * real_images + (1 - epsilon) * fake_images
+    interpolated.requires_grad_(True)
+
+    logits = discriminator(interpolated)
+    gradients = torch.autograd.grad(
+        outputs=logits,
+        inputs=interpolated,
+        grad_outputs=torch.ones_like(logits),
+        create_graph=True,
+        retain_graph=True,
+        only_inputs=True
+    )[0]
+
+    gradients = gradients.view(batch_size, -1)
+    grad_norm = gradients.norm(2, dim=1)
+    gp = ((grad_norm - 1.0) ** 2).mean()
+    return lambda_gp * gp</code></pre>
+    <p class="muted">
+      Adding a gradient penalty term, as in WGAN‑GP, constrains the discriminator
+      to be approximately 1‑Lipschitz and has been shown to significantly improve
+      GAN training stability and convergence. [web:104][web:110]
+    </p>
+  </section>
+
+  <section class="card">
+    <h3>Interview‑style summary</h3>
+    <ul>
+      <li>
+        <strong>Architectural tweaks:</strong>
+        Use a DCGAN‑like architecture with strided convolutions and transposed
+        convolutions, spectral normalization, and batch normalization in the
+        generator and (carefully) in the discriminator. [web:106][web:108]
+      </li>
+      <li>
+        <strong>Regularization tricks:</strong>
+        One‑sided label smoothing, instance noise, and gradient penalties all
+        “soften” the discriminator and prevent it from overpowering the generator,
+        which mitigates mode collapse. [web:102][web:106][web:109]
+      </li>
+      <li>
+        <strong>Optimization choices:</strong>
+        Use Adam with small learning rate and carefully tuned betas, keep
+        discriminator steps per generator step balanced (for example, 1–5 D
+        updates per G update), and monitor both losses to detect failure modes. [web:108][web:113]
+      </li>
+    </ul>
+    <a class="btn" href="../index.html">← Back to Solution Bank</a>
+  </section>
+</div>
+</body>
+</html>

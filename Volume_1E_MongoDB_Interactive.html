@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volume 1E: MongoDB & NoSQL - Interactive Textbook</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #26a69a 0%, #4db6ac 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        header {
+            background: linear-gradient(135deg, #26a69a 0%, #4db6ac 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .content-wrapper { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+        .sidebar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .sidebar h3 { color: #26a69a; margin-bottom: 15px; border-bottom: 2px solid #26a69a; padding-bottom: 10px; font-size: 0.95em; }
+        .sidebar ul { list-style: none; }
+        .sidebar li { margin: 8px 0; }
+        .sidebar a { color: #26a69a; text-decoration: none; padding: 8px 12px; display: block; border-radius: 5px; transition: all 0.3s; font-size: 0.9em; }
+        .sidebar a:hover { background: #f0f0f0; padding-left: 20px; }
+        .main-content { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .section { margin-bottom: 40px; }
+        .section h2 { color: #26a69a; font-size: 2em; margin-bottom: 20px; border-left: 5px solid #26a69a; padding-left: 15px; }
+        .section h3 { color: #00897b; font-size: 1.5em; margin-top: 25px; margin-bottom: 15px; }
+        .context-box { background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 100%); border-left: 5px solid #26a69a; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .theory-box { background: #f5f5f5; border: 2px solid #00897b; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .code-block { background: #2d2d2d; color: #f8f8f2; padding: 20px; border-radius: 5px; overflow-x: auto; margin: 20px 0; font-family: 'Courier New', monospace; font-size: 0.9em; line-height: 1.4; }
+        .resources-box { background: #e3f2fd; border-left: 5px solid #2196f3; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .resource-item { background: white; padding: 12px; margin: 10px 0; border-radius: 5px; border-left: 3px solid #2196f3; }
+        .resource-type { display: inline-block; padding: 3px 8px; border-radius: 3px; font-size: 0.8em; font-weight: bold; margin-right: 8px; }
+        .resource-type.video { background: #ffcdd2; color: #c62828; }
+        .resource-type.website { background: #bbdefb; color: #0d47a1; }
+        .resource-type.tutorial { background: #c8e6c9; color: #1b5e20; }
+        .resource-type.documentation { background: #fff9c4; color: #f57f17; }
+        .exercise { background: #fff3e0; border-left: 5px solid #ff9800; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .quiz { background: #e8f5e9; border-left: 5px solid #4caf50; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .challenge { background: #fce4ec; border-left: 5px solid #e91e63; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .difficulty { display: inline-block; padding: 5px 10px; border-radius: 20px; font-size: 0.9em; font-weight: bold; margin: 10px 0; }
+        .difficulty.easy { background: #c8e6c9; color: #2e7d32; }
+        .difficulty.medium { background: #ffe0b2; color: #e65100; }
+        .difficulty.hard { background: #ffccbc; color: #d84315; }
+        .button { background: linear-gradient(135deg, #26a69a 0%, #4db6ac 100%); color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 1em; transition: all 0.3s; margin: 10px 5px 10px 0; }
+        .button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(38, 166, 154, 0.4); }
+        .diagram { background: #f5f5f5; padding: 20px; margin: 20px 0; border: 1px solid #ddd; border-radius: 5px; font-family: monospace; white-space: pre; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        table th { background: linear-gradient(135deg, #26a69a 0%, #4db6ac 100%); color: white; padding: 12px; text-align: left; }
+        table td { padding: 12px; border-bottom: 1px solid #ddd; }
+        table tr:hover { background: #f5f5f5; }
+        footer { text-align: center; color: white; margin-top: 40px; padding: 20px; }
+        @media (max-width: 768px) { .content-wrapper { grid-template-columns: 1fr; } .sidebar { position: static; } header h1 { font-size: 1.8em; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📦 Volume 1E: MongoDB & NoSQL Databases</h1>
+            <p>Document-Based Databases | CRUD Operations | Aggregation Pipeline</p>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="sidebar">
+                <h3>📖 Contents</h3>
+                <ul>
+                    <li><a href="#intro">Introduction</a></li>
+                    <li><a href="#chapter1">Chapter 1: NoSQL Basics</a></li>
+                    <li><a href="#section1-1">1.1 RDBMS vs NoSQL</a></li>
+                    <li><a href="#section1-2">1.2 MongoDB Architecture</a></li>
+                    <li><a href="#section1-3">1.3 Data Modeling</a></li>
+                    <li><a href="#chapter2">Chapter 2: CRUD Operations</a></li>
+                    <li><a href="#section2-1">2.1 Insert Documents</a></li>
+                    <li><a href="#section2-2">2.2 Query & Find</a></li>
+                    <li><a href="#section2-3">2.3 Update & Delete</a></li>
+                    <li><a href="#chapter3">Chapter 3: Advanced</a></li>
+                    <li><a href="#section3-1">3.1 Aggregation Pipeline</a></li>
+                    <li><a href="#section3-2">3.2 Indexing</a></li>
+                    <li><a href="#resources">Resources</a></li>
+                </ul>
+            </div>
+
+            <div class="main-content">
+
+                <div id="intro" class="section">
+                    <h2>Introduction to Volume 1E</h2>
+                    <div class="context-box">
+                        <strong>🎯 Learning Objectives:</strong>
+                        <ul>
+                            <li>Understand NoSQL database concepts</li>
+                            <li>Master MongoDB document model</li>
+                            <li>Perform CRUD operations efficiently</li>
+                            <li>Use aggregation for complex queries</li>
+                            <li>Optimize with indexing</li>
+                        </ul>
+                    </div>
+                    <p><strong>Duration:</strong> 2.5 weeks | <strong>Hours:</strong> 100+ | <strong>Prerequisites:</strong> Volume 1B (SQL knowledge helpful)</p>
+                </div>
+
+                <div id="chapter1" class="section">
+                    <h2>📚 CHAPTER 1: NoSQL Fundamentals</h2>
+
+                    <div id="section1-1">
+                        <h3>1.1 RDBMS vs NoSQL: Key Differences</h3>
+                        <div class="theory-box">
+                            <strong>📌 NoSQL Overview:</strong>
+                            <p>NoSQL databases are designed for non-relational, distributed data. Trade ACID for scalability and flexibility.</p>
+                        </div>
+
+                        <h4>Comparison Table</h4>
+                        <table>
+                            <tr>
+                                <th>Feature</th>
+                                <th>RDBMS (SQL)</th>
+                                <th>NoSQL (MongoDB)</th>
+                            </tr>
+                            <tr>
+                                <td><strong>Data Model</strong></td>
+                                <td>Tables with rows/columns</td>
+                                <td>Collections with documents</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Schema</strong></td>
+                                <td>Fixed schema</td>
+                                <td>Flexible schema</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Scaling</strong></td>
+                                <td>Vertical (bigger server)</td>
+                                <td>Horizontal (more servers)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>ACID</strong></td>
+                                <td>Full ACID compliance</td>
+                                <td>Eventual consistency</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Joins</strong></td>
+                                <td>Complex joins across tables</td>
+                                <td>Embedded data, aggregation</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Best For</strong></td>
+                                <td>Structured data</td>
+                                <td>Unstructured, evolving data</td>
+                            </tr>
+                        </table>
+
+                        <div class="resources-box">
+                            <h4>📚 Learn More: NoSQL Concepts</h4>
+                            <div class="resource-item">
+                                <span class="resource-type tutorial">Tutorial</span>
+                                <strong>MongoDB Official University</strong>
+                                <a href="https://university.mongodb.com/" target="_blank">https://university.mongodb.com/</a>
+                            </div>
+                            <div class="resource-item">
+                                <span class="resource-type documentation">Documentation</span>
+                                <strong>MongoDB Documentation</strong>
+                                <a href="https://docs.mongodb.com/" target="_blank">https://docs.mongodb.com/</a>
+                            </div>
+                            <div class="resource-item">
+                                <span class="resource-type video">Video</span>
+                                <strong>MongoDB Basics YouTube</strong>
+                                <a href="https://www.youtube.com/results?search_query=mongodb+tutorial+for+beginners" target="_blank">Search: mongodb tutorial for beginners</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="section1-2">
+                        <h3>1.2 MongoDB Architecture</h3>
+
+                        <div class="diagram">
+MongoDB Hierarchy:
+
+MongoDB Server
+    ├─ Database 1 (myapp_db)
+    │  ├─ Collection: users
+    │  │  ├─ Document: {_id, name, email, age}
+    │  │  ├─ Document: {_id, name, email, age}
+    │  │  └─ Document: {_id, name, email, age}
+    │  └─ Collection: orders
+    │     ├─ Document: {_id, user_id, items, total}
+    │     └─ Document: {_id, user_id, items, total}
+    └─ Database 2 (another_app)
+                        </div>
+
+                        <h4>Core Concepts</h4>
+                        <div class="code-block"><code><span style="color: #75715e;"># MongoDB document (JSON-like)</span>
+{
+  "_id": ObjectId("507f1f77bcf86cd799439011"),
+  "name": "Alice Johnson",
+  "email": "alice@example.com",
+  "age": 28,
+  "address": {
+    "street": "123 Main St",
+    "city": "NYC",
+    "zip": "10001"
+  },
+  "hobbies": ["reading", "coding", "gaming"],
+  "created_at": ISODate("2024-01-15T10:30:00Z")
+}
+
+<span style="color: #75715e;"># Key features:</span>
+<span style="color: #75715e;"># - Flexible schema (optional fields)</span>
+<span style="color: #75715e;"># - Nested documents (address)</span>
+<span style="color: #75715e;"># - Arrays (hobbies)</span>
+<span style="color: #75715e;"># - Automatic _id field</span>
+                        </code></div>
+                    </div>
+
+                    <div id="section1-3">
+                        <h3>1.3 Data Modeling in MongoDB</h3>
+
+                        <h4>Embedding vs Referencing</h4>
+                        <div class="code-block"><code><span style="color: #75715e;"># APPROACH 1: Embedding (denormalization)</span>
+<span style="color: #75715e;"># One document contains everything</span>
+{
+  "_id": ObjectId(...),
+  "name": "Alice",
+  "address": {
+    "street": "123 Main",
+    "city": "NYC"
+  },
+  "orders": [
+    { "id": 1, "total": 100 },
+    { "id": 2, "total": 200 }
+  ]
+}
+
+<span style="color: #75715e;"># APPROACH 2: Referencing (normalization)</span>
+<span style="color: #75715e;"># Users collection</span>
+{
+  "_id": ObjectId(...),
+  "name": "Alice",
+  "address_id": ObjectId(...)
+}
+
+<span style="color: #75715e;"># Addresses collection</span>
+{
+  "_id": ObjectId(...),
+  "street": "123 Main",
+  "city": "NYC"
+}
+
+<span style="color: #75715e;"># When to use:</span>
+<span style="color: #75715e;"># Embed: Related data accessed together</span>
+<span style="color: #75715e;"># Reference: Data changes independently</span>
+                        </code></div>
+
+                        <div class="exercise">
+                            <h4>✏️ Exercise 1.3.1: Data Modeling</h4>
+                            <p><strong>Design a MongoDB schema for:</strong> Blog application with users, posts, and comments</p>
+                            <ol>
+                                <li>Should comments be embedded in posts or separate?</li>
+                                <li>How should user information be stored?</li>
+                                <li>What indexes would improve performance?</li>
+                            </ol>
+                            <button class="button" onclick="alert('Consider: How often are comments accessed? Are they edited independently?')">Get Hint</button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="chapter2" class="section">
+                    <h2>📚 CHAPTER 2: CRUD Operations</h2>
+
+                    <div id="section2-1">
+                        <h3>2.1 Create: Insert Documents</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># Python: Using PyMongo</span>
+<span style="color: #ff79c6;">from</span> pymongo <span style="color: #ff79c6;">import</span> MongoClient
+
+client = MongoClient('mongodb://localhost:27017/')
+db = client['myapp_db']
+users = db['users']
+
+<span style="color: #75715e;"># Insert single document</span>
+result = users.insert_one({
+    'name': 'Alice',
+    'email': 'alice@example.com',
+    'age': 28
+})
+print(result.inserted_id)  <span style="color: #75715e;"># ObjectId</span>
+
+<span style="color: #75715e;"># Insert multiple documents</span>
+docs = [
+    {'name': 'Bob', 'email': 'bob@example.com', 'age': 30},
+    {'name': 'Charlie', 'email': 'charlie@example.com', 'age': 25}
+]
+result = users.insert_many(docs)
+print(result.inserted_ids)  <span style="color: #75715e;"># List of ObjectIds</span>
+
+<span style="color: #75715e;"># Insert with specific _id</span>
+users.insert_one({
+    '_id': 'user_001',
+    'name': 'David',
+    'email': 'david@example.com'
+})
+                        </code></div>
+
+                        <div class="quiz">
+                            <h4>🧪 Quiz 2.1: Insert Operations</h4>
+                            <div class="quiz-question">
+                                <strong>What is returned by insert_many()?</strong>
+                                <input type="radio" name="q1"> A) List of ObjectIds<br/>
+                                <input type="radio" name="q1"> B) Number of inserted docs<br/>
+                                <input type="radio" name="q1"> C) The inserted documents<br/>
+                                <input type="radio" name="q1"> D) Boolean (success/fail)
+                            </div>
+                            <button class="button" onclick="alert('Answer: A) List of ObjectIds')">Check</button>
+                        </div>
+                    </div>
+
+                    <div id="section2-2">
+                        <h3>2.2 Read: Query Documents</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># Find operations</span>
+<span style="color: #75715e;"># Find all documents</span>
+all_users = list(users.find())
+
+<span style="color: #75715e;"># Find with filter</span>
+adults = users.find({'age': {<span style="color: #e6db74;">'$gte'</span>: 18}})
+nyc_users = users.find({'city': 'NYC'})
+
+<span style="color: #75715e;"># Find with projection (select fields)</span>
+names = users.find({}, {'name': 1, 'email': 1, '_id': 0})
+
+<span style="color: #75715e;"># Find one document</span>
+user = users.find_one({'email': 'alice@example.com'})
+
+<span style="color: #75715e;"># Count documents</span>
+count = users.count_documents({'age': {<span style="color: #e6db74;">'$gt'</span>: 25}})
+
+<span style="color: #75715e;"># Query operators</span>
+<span style="color: #75715e;"># $eq, $ne, $gt, $gte, $lt, $lte</span>
+<span style="color: #75715e;"># $in, $nin, $exists, $regex, $and, $or</span>
+query = users.find({
+    <span style="color: #e6db74;">'age'</span>: {<span style="color: #e6db74;">'$gte'</span>: 20, <span style="color: #e6db74;">'$lte'</span>: 30},
+    <span style="color: #e6db74;">'status'</span>: {<span style="color: #e6db74;">'$in'</span>: [<span style="color: #e6db74;">'active'</span>, <span style="color: #e6db74;">'premium'</span>]}
+})
+                        </code></div>
+                    </div>
+
+                    <div id="section2-3">
+                        <h3>2.3 Update & Delete</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># Update one document</span>
+result = users.update_one(
+    {'_id': user_id},
+    {<span style="color: #e6db74;">'$set'</span>: {'age': 29, 'status': 'active'}}
+)
+
+<span style="color: #75715e;"># Update multiple documents</span>
+users.update_many(
+    {'status': 'inactive'},
+    {<span style="color: #e6db74;">'$set'</span>: {'last_login': None}}
+)
+
+<span style="color: #75715e;"># Update operators</span>
+<span style="color: #75715e;"># $set, $unset, $inc, $push, $pull, $rename</span>
+users.update_one(
+    {'_id': user_id},
+    {
+        <span style="color: #e6db74;">'$set'</span>: {'age': 30},
+        <span style="color: #e6db74;">'$inc'</span>: {'login_count': 1},
+        <span style="color: #e6db74;">'$push'</span>: {'tags': 'new_tag'}
+    }
+)
+
+<span style="color: #75715e;"># Replace entire document</span>
+users.replace_one(
+    {'_id': user_id},
+    {'name': 'New Name', 'email': 'new@example.com'}
+)
+
+<span style="color: #75715e;"># Delete documents</span>
+users.delete_one({'_id': user_id})
+users.delete_many({'status': 'inactive'})
+                        </code></div>
+
+                        <div class="challenge">
+                            <h4>💡 Challenge 2.3.1: Update Operations</h4>
+                            <span class="difficulty medium">⭐⭐⭐ Medium | 20 min</span>
+                            <p><strong>Write MongoDB operations for:</strong></p>
+                            <ul>
+                                <li>Add a new hobby to user's hobbies array</li>
+                                <li>Increment user's purchase count</li>
+                                <li>Update last_login for active users</li>
+                            </ul>
+                            <button class="button" onclick="alert('Hint: Use $push for arrays, $inc for numbers, update_many for bulk')">Get Hint</button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="chapter3" class="section">
+                    <h2>📚 CHAPTER 3: Advanced Operations</h2>
+
+                    <div id="section3-1">
+                        <h3>3.1 Aggregation Pipeline</h3>
+
+                        <div class="theory-box">
+                            <strong>📌 Aggregation:</strong>
+                            <p>Process documents through stages to transform and analyze data. Powerful alternative to map-reduce.</p>
+                        </div>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># Basic aggregation pipeline</span>
+pipeline = [
+    {<span style="color: #e6db74;">'$match'</span>: {'status': 'active'}},
+    {<span style="color: #e6db74;">'$group'</span>: {
+        '_id': '$city',
+        'total_users': {<span style="color: #e6db74;">'$sum'</span>: 1},
+        'avg_age': {<span style="color: #e6db74;">'$avg'</span>: '$age'}
+    }},
+    {<span style="color: #e6db74;">'$sort'</span>: {'total_users': -1}},
+    {<span style="color: #e6db74;">'$limit'</span>: 10}
+]
+
+results = list(users.aggregate(pipeline))
+
+<span style="color: #75715e;"># Common aggregation stages</span>
+<span style="color: #75715e;"># $match: Filter documents (like WHERE)</span>
+<span style="color: #75715e;"># $group: Group by field (like GROUP BY)</span>
+<span style="color: #75715e;"># $project: Select/transform fields</span>
+<span style="color: #75715e;"># $sort: Order results</span>
+<span style="color: #75715e;"># $limit, $skip: Pagination</span>
+<span style="color: #75715e;"># $lookup: Join with other collections</span>
+
+<span style="color: #75715e;"># Complex aggregation</span>
+pipeline = [
+    {<span style="color: #e6db74;">'$match'</span>: {'orders': {<span style="color: #e6db74;">'$exists'</span>: True}}},
+    {<span style="color: #e6db74;">'$unwind'</span>: '$orders'},
+    {<span style="color: #e6db74;">'$group'</span>: {
+        '_id': '$_id',
+        'total_spent': {<span style="color: #e6db74;">'$sum'</span>: '$orders.total'},
+        'order_count': {<span style="color: #e6db74;">'$sum'</span>: 1}
+    }},
+    {<span style="color: #e6db74;">'$sort'</span>: {'total_spent': -1}}
+]
+                        </code></div>
+
+                        <div class="resources-box">
+                            <h4>📚 Learn More: Aggregation</h4>
+                            <div class="resource-item">
+                                <span class="resource-type documentation">Documentation</span>
+                                <strong>MongoDB Aggregation Pipeline</strong>
+                                <a href="https://docs.mongodb.com/manual/reference/operator/aggregation/" target="_blank">https://docs.mongodb.com/manual/reference/operator/aggregation/</a>
+                            </div>
+                            <div class="resource-item">
+                                <span class="resource-type video">Video</span>
+                                <strong>YouTube: MongoDB Aggregation</strong>
+                                <a href="https://www.youtube.com/results?search_query=mongodb+aggregation+pipeline+tutorial" target="_blank">Search: mongodb aggregation pipeline tutorial</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="section3-2">
+                        <h3>3.2 Indexing for Performance</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># Create index on single field</span>
+users.create_index('email')
+users.create_index('age')
+
+<span style="color: #75715e;"># Create compound index</span>
+users.create_index([('city', 1), ('age', -1)])
+<span style="color: #75715e;"># 1 = ascending, -1 = descending</span>
+
+<span style="color: #75715e;"># Create unique index</span>
+users.create_index('email', unique=True)
+
+<span style="color: #75715e;"># Drop index</span>
+users.drop_index('email_1')
+
+<span style="color: #75715e;"># List all indexes</span>
+indexes = list(users.list_indexes())
+
+<span style="color: #75715e;"># Check index usage with explain()</span>
+query = users.find({'age': {<span style="color: #e6db74;">'$gt'</span>: 25}})
+query_plan = query.explain()
+print(query_plan['executionStats'])
+                        </code></div>
+                    </div>
+
+                </div>
+
+                <div id="resources" class="section">
+                    <h2>📚 Complete Resource Library</h2>
+
+                    <div class="resources-box">
+                        <h3>🌐 Essential Websites</h3>
+
+                        <div class="resource-item">
+                            <span class="resource-type website">Website</span>
+                            <strong>MongoDB University (Free Courses)</strong>
+                            <a href="https://university.mongodb.com/" target="_blank">https://university.mongodb.com/</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type documentation">Documentation</span>
+                            <strong>MongoDB Official Documentation</strong>
+                            <a href="https://docs.mongodb.com/" target="_blank">https://docs.mongodb.com/</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type tutorial">Tutorial</span>
+                            <strong>Real Python: MongoDB Tutorial</strong>
+                            <a href="https://realpython.com/pymongo-tutorial/" target="_blank">https://realpython.com/pymongo-tutorial/</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type video">Video</span>
+                            <strong>YouTube: MongoDB Complete Tutorial</strong>
+                            <a href="https://www.youtube.com/results?search_query=mongodb+complete+tutorial" target="_blank">Search: mongodb complete tutorial</a>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="challenge" style="background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 100%); border: none;">
+                    <h2 style="color: #00897b; border-left-color: #00897b;">🎮 Capstone Project: Blog Application</h2>
+                    <p><strong>Build with MongoDB:</strong></p>
+                    <ul>
+                        <li>Users collection with authentication</li>
+                        <li>Posts with embedded comments</li>
+                        <li>Search and filtering functionality</li>
+                        <li>Aggregation for statistics</li>
+                    </ul>
+                    <button class="button" onclick="alert('Project: Implement full CRUD + aggregation for blog analytics')">Get Started</button>
+                </div>
+
+            </div>
+
+        </div>
+
+        <footer>
+            <p>📦 Volume 1E: MongoDB & NoSQL Databases | Interactive Textbook</p>
+            <p>© 2025 | All Rights Reserved</p>
+        </footer>
+    </div>
+</body>
+</html>

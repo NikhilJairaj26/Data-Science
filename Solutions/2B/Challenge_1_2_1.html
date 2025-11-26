@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Solution – 2B Challenge 1.2.1: Boosting Comparison</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <style>
+    body{
+      font-family:Segoe UI,Tahoma,Arial,sans-serif;
+      background:linear-gradient(135deg,#667eea,#764ba2);
+      color:#333;
+      margin:0;
+    }
+    .wrap{
+      max-width:960px;
+      margin:0 auto;
+      padding:24px;
+    }
+    header{
+      color:#fff;
+      margin:0 0 16px;
+    }
+    header a{
+      color:#fff;
+      text-decoration:none;
+      margin-right:12px;
+    }
+    .card{
+      background:#fff;
+      border-radius:10px;
+      box-shadow:0 6px 18px rgba(0,0,0,.12);
+      padding:16px;
+      margin:0 0 16px;
+    }
+    pre{
+      background:#263238;
+      color:#eceff1;
+      padding:12px;
+      border-radius:8px;
+      overflow:auto;
+      font-size:0.9rem;
+      line-height:1.4;
+    }
+    code{
+      font-family:Consolas,Monaco,monospace;
+    }
+    .muted{
+      color:#666;
+      font-size:.9rem;
+    }
+    .btn{
+      display:inline-block;
+      background:#667eea;
+      color:#fff;
+      padding:8px 12px;
+      border-radius:6px;
+      text-decoration:none;
+      margin-top:8px;
+    }
+    .btn:hover{
+      background:#5565d4;
+    }
+    ul{padding-left:20px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧩 2B – Challenge 1.2.1: Boosting Comparison</h1>
+    <p>
+      <a href="../../index.html">🏠 Home</a>
+      <a href="../index.html">🧭 Solution Bank</a>
+      <a href="../../Volume_2B_Advanced_ML_Algorithms.html">📘 Open Volume 2B</a>
+    </p>
+  </header>
+
+  <section class="card">
+    <h3>Problem</h3>
+    <p>
+      On a tabular regression dataset, compare tree‑based ensembles:
+      Random Forest, Gradient Boosting (GBR), and XGBoost.
+      Use RMSE and R² under the same cross‑validation splits, and comment on
+      bias/variance trade‑offs and tuning difficulty.
+    </p>
+  </section>
+
+  <section class="card">
+    <h3>Setup and models</h3>
+    <pre><code>import numpy as np
+from sklearn.model_selection import KFold, cross_val_score
+from sklearn.metrics import mean_squared_error, r2_score
+from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
+
+# Optional: XGBoost (install via `pip install xgboost`)
+from xgboost import XGBRegressor
+
+# X: feature matrix, y: target
+X, y = ...  # load and preprocess your dataset
+
+cv = KFold(n_splits=5, shuffle=True, random_state=42)
+
+models = {
+    "RF": RandomForestRegressor(
+        n_estimators=300,
+        max_depth=None,
+        min_samples_leaf=1,
+        random_state=42,
+        n_jobs=-1
+    ),
+    "GBR": GradientBoostingRegressor(
+        n_estimators=300,
+        learning_rate=0.05,
+        max_depth=3,
+        random_state=42
+    ),
+    "XGB": XGBRegressor(
+        n_estimators=500,
+        learning_rate=0.05,
+        max_depth=4,
+        subsample=0.8,
+        colsample_bytree=0.8,
+        objective="reg:squarederror",
+        n_jobs=-1,
+        random_state=42
+    ),
+}</code></pre>
+    <p class="muted">
+      Random Forest reduces variance by averaging many independent trees,
+      while boosting builds trees sequentially to reduce bias, but with higher
+      overfitting risk and more sensitive hyperparameters. [web:80][web:82]
+    </p>
+  </section>
+
+  <section class="card">
+    <h3>Cross‑validation comparison</h3>
+    <pre><code>def rmse_cv(model):
+    scores = -cross_val_score(
+        model,
+        X, y,
+        scoring="neg_root_mean_squared_error",
+        cv=cv
+    )
+    return scores.mean(), scores.std()
+
+for name, model in models.items():
+    mean_rmse, std_rmse = rmse_cv(model)
+    print(f"{name:3s} | RMSE: {mean_rmse:.4f} ± {std_rmse:.4f}")</code></pre>
+    <p class="muted">
+      This gives a fair RMSE comparison across methods because they share the same
+      cross‑validation folds and target metric.
+    </p>
+  </section>
+
+  <section class="card">
+    <h3>Hold‑out evaluation (optional)</h3>
+    <pre><code>from sklearn.model_selection import train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+for name, model in models.items():
+    model.fit(X_train, y_train)
+    pred = model.predict(X_test)
+    rmse = mean_squared_error(y_test, pred, squared=False)
+    r2 = r2_score(y_test, pred)
+    print(f"{name:3s} | Test RMSE: {rmse:.4f} | R2: {r2:.4f}")</code></pre>
+    <p class="muted">
+      Use this as a sanity check that cross‑validation estimates align with a
+      realistic held‑out test split.
+    </p>
+  </section>
+
+  <section class="card">
+    <h3>Discussion: what you should observe</h3>
+    <ul>
+      <li>
+        <strong>Random Forest (RF):</strong>
+        Often a strong, stable baseline with relatively low variance and
+        minimal tuning; good when you want robust performance quickly. [web:82]
+      </li>
+      <li>
+        <strong>Gradient Boosting (GBR):</strong>
+        Tends to achieve lower bias and higher accuracy than RF on cleaner
+        datasets but is more sensitive to learning rate, tree depth, and
+        number of estimators, so careful tuning is needed. [web:80][web:82]
+      </li>
+      <li>
+        <strong>XGBoost (XGB):</strong>
+        An optimized gradient boosting implementation that usually provides
+        the best accuracy when well tuned, at the cost of more
+        hyperparameters and training time. [web:85][web:87]
+      </li>
+      <li>
+        <strong>Bias–variance view:</strong>
+        RF mainly reduces variance via averaging; boosting mainly reduces
+        bias by sequentially correcting errors, which can increase variance
+        if not regularized (learning rate, subsampling, early stopping).
+      </li>
+      <li>
+        <strong>Interview takeaway:</strong>
+        Explain that you start with RF as a baseline, then move to
+        gradient boosting/XGBoost when you need maximum predictive power
+        and have time and data to tune properly.
+      </li>
+    </ul>
+    <a class="btn" href="../index.html">← Back to Solution Bank</a>
+  </section>
+</div>
+</body>
+</html>

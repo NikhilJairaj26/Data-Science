@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AI Engineer System – Home</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <style>
+    body{font-family:Segoe UI,Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#667eea,#764ba2);color:#333;margin:0}
+    .wrap{max-width:1200px;margin:0 auto;padding:24px}
+    header{color:#fff;margin:0 0 16px}
+    header h1{margin:0 0 6px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .card{background:#fff;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.12);padding:16px}
+    .vol-list a{display:block;padding:10px;border-radius:6px;color:#5b5bff;text-decoration:none}
+    .vol-list a:hover{background:#f5f7ff}
+    .tipbar{font-size:.95rem;color:#0d47a1;background:#e3f2fd;border-left:5px solid #1e88e5;border-radius:6px;padding:12px}
+    .progress{height:10px;background:#eee;border-radius:8px;overflow:hidden}
+    .progress > div{height:100%;background:linear-gradient(90deg,#06beb6,#48b1bf);width:0}
+    .search{display:flex;gap:8px;margin:8px 0}
+    input[type="search"]{flex:1;padding:10px;border-radius:6px;border:1px solid #ccc}
+    .results div{padding:8px;border-bottom:1px solid #eee}
+    nav.quick{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+    nav.quick a{color:#9c27b0;text-decoration:none;padding:6px 10px;background:#fce4ec;border-radius:6px}
+    footer{color:#fff;text-align:center;margin:18px 0}
+    @media (max-width:920px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📚 AI Engineer Learning System</h1>
+    <p>Jump anywhere • Search everything • Track progress</p>
+    <nav class="quick">
+      <a href="Quick_Reference.html">⚡ Quick Reference</a>
+      <a href="Interviews/index.html">🎯 Interview Bank</a>
+      <a href="Solutions/index.html">🧩 Solution Bank</a>
+      <a href="End_Page.html">📎 References & Conclusion</a>
+    </nav>
+  </header>
+
+  <div class="grid">
+    <!-- Search -->
+    <section class="card">
+      <h3>🔎 Search the library</h3>
+      <div class="search">
+        <input id="q" type="search" placeholder="Search topics, chapters, code…">
+        <button id="go">Search</button>
+      </div>
+      <div id="results" class="results"></div>
+      <small>Powered by client‑side fuzzy search (Fuse.js).</small>
+    </section>
+
+    <!-- Tips + History -->
+    <section class="card">
+      <h3>💡 Tip of the moment</h3>
+      <div id="tip" class="tipbar">Loading tip…</div>
+      <h3 style="margin-top:16px">📜 A brief history</h3>
+      <p id="history">
+        The term “data science” emerged in the 1960s, with early calls by John Tukey (1962) to formalize data analysis and usage by Peter Naur (1963); in 1977 the IASC formed to link statistics, computing, and application domains. The field expanded with relational databases in the 1970s and big‑data systems decades later, evolving into today’s machine learning and AI practice.
+      </p>
+    </section>
+
+    <!-- Volumes -->
+    <section class="card">
+      <h3>🧭 Volumes</h3>
+      <div class="vol-list" id="vols"></div>
+    </section>
+
+    <!-- Progress -->
+    <section class="card">
+      <h3>📈 Overall progress</h3>
+      <div class="progress"><div id="overallBar"></div></div>
+      <p id="overallTxt" style="margin:.5rem 0 0">0% complete</p>
+      <ul id="progressList" style="margin:10px 0 0;padding-left:18px"></ul>
+    </section>
+  </div>
+
+  <footer>© 2025 • Themed consistently with all volumes</footer>
+</div>
+
+<!-- Fuse.js -->
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2"></script>
+<script>
+// Registry: keep index.html next to these files (relative links)
+const VOLUMES = [
+  { id:"1A", title:"Python Fundamentals", href:"Volume_1A_Interactive_HTML.html" },
+  { id:"1B", title:"SQL & Databases", href:"Volume_1B_SQL_Interactive.html" },
+  { id:"1C", title:"Pandas Data Manipulation", href:"Volume_1C_Pandas_Interactive.html" },
+  { id:"1D", title:"NumPy & Linear Algebra", href:"Volume_1D_NumPy_Interactive.html" },
+  { id:"1E", title:"MongoDB & NoSQL", href:"Volume_1E_MongoDB_Interactive.html" },
+  { id:"1F", title:"Feature Engineering", href:"Volume_1F_FeatureEng_Interactive.html" },
+  { id:"2A", title:"ML: Regression & Classification", href:"Volume_2A_ML_Regression_Classification.html" },
+  { id:"2B", title:"Advanced ML Algorithms", href:"Volume_2B_AdvancedML_Algorithms.html" },
+  { id:"3A", title:"Deep Learning Fundamentals", href:"Volume_3A_Deep_Learning_Fundamentals.html" },
+  { id:"3B", title:"Advanced Deep Learning", href:"Volume_3B_Advanced_Deep_Learning.html" }
+];
+
+// Render volume list
+const volsEl = document.getElementById('vols');
+VOLUMES.forEach(v => {
+  const a = document.createElement('a');
+  a.href = v.href;
+  a.textContent = `${v.id} — ${v.title}`;
+  volsEl.appendChild(a);
+});
+
+// Tips ticker
+const TIPS = [
+ "Use cosine or one‑cycle LR for stronger baselines on image models.",
+ "Log LR and validation metrics every epoch; flat curves hint LR mismatch.",
+ "Time‑series splits must respect chronology to avoid leakage.",
+ "Prefer vectorization over loops in NumPy/Pandas for performance.",
+ "Use EarlyStopping with restore_best_weights to keep your best model."
+];
+function rotateTip(){document.getElementById('tip').textContent=TIPS[Math.floor(Math.random()*TIPS.length)]}
+rotateTip(); setInterval(rotateTip, 10000);
+
+// Progress with localStorage: progress:{id:percent}
+function getProgress(){return JSON.parse(localStorage.getItem('progress')||'{}')}
+function setProgress(id,p){const s=getProgress(); s[id]=p; localStorage.setItem('progress',JSON.stringify(s)); renderProgress()}
+function renderProgress(){
+  const s=getProgress(); const arr=VOLUMES.map(v=>s[v.id]||0);
+  const mean = arr.reduce((a,b)=>a+b,0) / (VOLUMES.length||1);
+  document.getElementById('overallBar').style.width = `${Math.round(mean)}%`;
+  document.getElementById('overallTxt').textContent = `${Math.round(mean)}% complete`;
+  const ul = document.getElementById('progressList'); ul.innerHTML="";
+  VOLUMES.forEach(v=>{
+    const li=document.createElement('li'); li.textContent=`${v.id}: ${(s[v.id]||0)}%`; ul.appendChild(li);
+  });
+}
+renderProgress();
+
+// Minimal search index (extend with per‑volume TOCs later)
+const SEARCH_INDEX = [
+  {title:"1A: Python – Functions & OOP", path:"Volume_1A_Interactive_HTML.html", tags:"python basics objects classes decorators"},
+  {title:"1B: SQL – Window Functions", path:"Volume_1B_SQL_Interactive.html", tags:"sql analytics over partition join"},
+  {title:"1C: Pandas – GroupBy & Merge", path:"Volume_1C_Pandas_Interactive.html", tags:"pandas groupby merge join reshape"},
+  {title:"1D: NumPy – Vectorization", path:"Volume_1D_NumPy_Interactive.html", tags:"numpy arrays broadcasting linalg"},
+  {title:"1E: MongoDB – Aggregation", path:"Volume_1E_MongoDB_Interactive.html", tags:"mongodb nosql pipeline index"},
+  {title:"1F: Feature Engineering – Scaling/Encoding", path:"Volume_1F_FeatureEng_Interactive.html", tags:"preprocess scaling encode selection"},
+  {title:"2A: ML – Logistic Regression", path:"Volume_2A_ML_Regression_Classification.html", tags:"classification metrics split cv"},
+  {title:"2B: ML – Random Forest & Boosting", path:"Volume_2B_AdvancedML_Algorithms.html", tags:"ensemble random forest xgboost lightgbm"},
+  {title:"3A: DL – CNNs", path:"Volume_3A_Deep_Learning_Fundamentals.html", tags:"conv pooling resnet transfer learning"},
+  {title:"3B: DL – Transformers", path:"Volume_3B_Advanced_Deep_Learning.html", tags:"attention encoder decoder llm"}
+];
+const fuse = new Fuse(SEARCH_INDEX, {keys:["title","tags"], threshold:0.35, ignoreLocation:true});
+document.getElementById('go').onclick = ()=>{
+  const q=document.getElementById('q').value.trim();
+  const hits = q? fuse.search(q).map(r=>r.item) : SEARCH_INDEX;
+  const out = document.getElementById('results'); out.innerHTML="";
+  hits.forEach(r=>{const d=document.createElement('div'); d.innerHTML=`<a href="${r.path}">${r.title}</a>`; out.appendChild(d)});
+};
+
+// Optional: expose setProgress in console to manually update e.g. setProgress("3A", 42)
+window.setProgress = setProgress;
+</script>
+</body>
+</html>

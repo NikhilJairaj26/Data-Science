@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Interview Question Bank – Auto (Local + Remote)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<style>
+  :root{
+    --bg1:#667eea;
+    --bg2:#764ba2;
+    --accent:#9c27b0;
+    --accent2:#e91e63;
+    --card:#fff;
+    --muted:#666;
+    --chip:#f0f0ff;
+  }
+  body{
+    font-family:Segoe UI,Tahoma,Arial,sans-serif;
+    background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    color:#333;
+    margin:0;
+  }
+  .wrap{
+    max-width:1280px;
+    margin:0 auto;
+    padding:24px;
+  }
+  header{
+    color:#fff;
+    margin:0 0 16px;
+  }
+  header a{
+    color:#fff;
+    text-decoration:none;
+    margin-right:12px;
+  }
+  .toolbar{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:12px;
+  }
+  .row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+  input[type="search"],select{
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:6px;
+  }
+  .btn{
+    background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    color:#fff;
+    border:none;
+    border-radius:6px;
+    padding:9px 12px;
+    cursor:pointer;
+  }
+  .btn-outline{
+    background:#fff;
+    color:var(--accent);
+    border:1px solid var(--accent);
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+    margin-top:16px;
+  }
+  .card{
+    background:var(--card);
+    border-radius:10px;
+    box-shadow:0 6px 18px rgba(0,0,0,.12);
+    padding:16px;
+  }
+  .card h3{
+    margin:0 0 6px;
+  }
+  .meta{
+    font-size:.85rem;
+    color:var(--muted);
+    margin:4px 0 8px;
+  }
+  .tag{
+    display:inline-block;
+    background:var(--chip);
+    border-radius:12px;
+    padding:2px 8px;
+    margin:0 6px 6px 0;
+    font-size:.75rem;
+  }
+  .q{
+    border-top:1px solid #eee;
+    padding:10px 0;
+  }
+  details summary{
+    cursor:pointer;
+    color:#0d47a1;
+  }
+  .count{
+    color:#fff;
+  }
+  .footer{
+    color:#fff;
+    text-align:center;
+    margin-top:18px;
+  }
+  .sep{height:8px}
+  .hidden{display:none}
+  @media (max-width:960px){
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎯 Interview Question Bank (Auto‑Load)</h1>
+    <p>
+      <a href="../index.html">🏠 Home</a>
+      <a href="../Quick_Reference.html">⚡ Quick Reference</a>
+      <a href="../Solutions/index.html">🧩 Solutions</a>
+    </p>
+    <p class="count" id="stats">Loading…</p>
+    <p class="meta">
+      Tip: Serve this folder with a local HTTP server
+      (for example: python -m http.server 8000) so the page can fetch local CSV files.
+    </p>
+  </header>
+
+  <section class="card">
+    <h3>Filters</h3>
+    <div class="toolbar">
+      <div class="row">
+        <input id="q" type="search"
+               placeholder="Search: Transformers, ROC‑AUC, GroupBy, Docker, AMP…">
+        <select id="volume">
+          <option value="">All volumes</option>
+        </select>
+        <select id="role">
+          <option value="">All roles</option>
+          <option>Data Scientist</option>
+          <option>ML Engineer</option>
+          <option>DL Engineer</option>
+          <option>Data Engineer</option>
+          <option>Research Engineer</option>
+        </select>
+        <select id="difficulty">
+          <option value="">All difficulty</option>
+          <option>Easy</option>
+          <option>Medium</option>
+          <option>Hard</option>
+        </select>
+        <select id="frequency">
+          <option value="">All frequency</option>
+          <option>High</option>
+          <option>Medium</option>
+          <option>Low</option>
+        </select>
+      </div>
+      <div class="row">
+        <button id="random10" class="btn">🎲 Random 10</button>
+        <button id="exportCsv" class="btn btn-outline">⬇️ Export CSV</button>
+        <button id="printView" class="btn btn-outline">🖨️ Print</button>
+        <button id="resetFilters" class="btn btn-outline">♻️ Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h3>Questions</h3>
+      <div id="list"></div>
+      <div class="sep"></div>
+      <button id="loadMore" class="btn btn-outline hidden">Load more…</button>
+      <p class="meta" id="renderInfo"></p>
+    </div>
+    <div class="card">
+      <h3>Overview</h3>
+      <div id="overview"></div>
+      <div class="meta" style="margin-top:10px">
+        Schema: id, volume, section, topic, question, answer,
+        roles (pipe), difficulty, frequency, tags (pipe).
+      </div>
+    </div>
+  </section>
+
+  <p class="footer">© 2025 • Matches the theme of all volumes</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2"></script>
+
+<script>
+/* ========================== CONFIG =========================== */
+const LOCAL_SOURCES = [
+  "Qns/coding_interview_question_bank.csv",
+  "Qns/Software-Questions.csv"
+];
+
+const REMOTE_SOURCES = [
+  // "https://raw.githubusercontent.com/your-org/your-repo/main/interview_bank.csv"
+];
+
+const VOLUMES = ["1A","1B","1C","1D","1E","1F","2A","2B","3A","3B"];
+const PAGE_SIZE = 100;
+
+/* ========================== STATE ============================ */
+let ALL = [];
+let FILTERED = [];
+let RENDERED = 0;
+let fuse = null;
+
+/* ===================== UTIL & PARSERS ======================== */
+function escapeHtml(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(m){
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      "\"": "&quot;",
+      "'": "&#39;"
+    }[m];
+  });
+}
+
+function parseCSV(text){
+  const lines = text.replace(/\r/g,"")
+                    .split("\n")
+                    .filter(function(x){ return x.trim().length; });
+  const rows = [];
+  for (let li = 0; li < lines.length; li++){
+    const line = lines[li];
+    const out = [];
+    let cur = "";
+    let inQ = false;
+    for (let i = 0; i < line.length; i++){
+      const c = line[i];
+      const n = line[i+1];
+      if (c === '"' && n === '"'){
+        cur += '"';
+        i++;
+        continue;
+      }
+      if (c === '"'){
+        inQ = !inQ;
+        continue;
+      }
+      if (c === "," && !inQ){
+        out.push(cur);
+        cur = "";
+        continue;
+      }
+      cur += c;
+    }
+    out.push(cur);
+    rows.push(out);
+  }
+  return rows;
+}
+
+function csvToObjects(rows){
+  if (!rows.length) return [];
+  const header = rows[0].map(function(h){ return h.trim(); });
+  const idx = {};
+  for (let i = 0; i < header.length; i++){
+    idx[header[i].toLowerCase()] = i;
+  }
+  function lh(k){
+    const keys = Object.keys(idx);
+    for (let i = 0; i < keys.length; i++){
+      const h = keys[i];
+      if (h === k || h.indexOf(k) !== -1) return h;
+    }
+    return "";
+  }
+
+  const qKey   = lh("question")  || lh("title") || lh("prompt");
+  const aKey   = lh("answer")    || lh("explanation") || lh("solution");
+  const tKey   = lh("topic")     || lh("category")    || lh("categories");
+  const sKey   = lh("section")   || lh("subtopic");
+  const dKey   = lh("difficulty")|| lh("level");
+  const fKey   = lh("frequency") || "";
+  const tagsKey  = lh("tags")    || lh("keywords");
+  const rolesKey = lh("roles")   || lh("role");
+  const volKey   = lh("volume")  || "";
+
+  const objs = [];
+  for (let r = 1; r < rows.length; r++){
+    const row = rows[r];
+    if (!row || row.every(function(x){return !x;})) continue;
+
+    function get(k){
+      if (!k) return "";
+      if (Object.prototype.hasOwnProperty.call(idx, k)){
+        return row[idx[k]] || "";
+      }
+      return "";
+    }
+
+    let roles = get(rolesKey);
+    if (!Array.isArray(roles)){
+      roles = String(roles || "").split("|").map(function(s){return s.trim();}).filter(Boolean);
+    }
+
+    let tags = get(tagsKey);
+    if (!Array.isArray(tags)){
+      tags = String(tags || "").split(/[|,]/).map(function(s){return s.trim();}).filter(Boolean);
+    }
+
+    objs.push({
+      id: get("id") || ("AUTO-" + r),
+      volume: get(volKey) || inferVolume(tags) || "",
+      section: get(sKey) || "",
+      topic: get(tKey) || "",
+      question: get(qKey) || row[0] || "",
+      answer: get(aKey) || "",
+      roles: roles.length ? roles : inferRoles(tags),
+      difficulty: get(dKey) || "",
+      frequency: get(fKey) || "",
+      tags: tags
+    });
+  }
+  return objs;
+}
+
+/* Heuristics */
+function inferRoles(tags){
+  tags = tags || [];
+  const T = tags.map(function(t){ return t.toLowerCase(); });
+  function anyMatch(keywords){
+    for (let i = 0; i < T.length; i++){
+      for (let j = 0; j < keywords.length; j++){
+        if (T[i].indexOf(keywords[j]) !== -1) return true;
+      }
+    }
+    return false;
+  }
+  if (anyMatch(["cnn","rnn","transformer","gan","vae","pytorch","keras","deep learning"])){
+    return ["DL Engineer"];
+  }
+  if (anyMatch(["ml","xgboost","lightgbm","random forest","shap"])){
+    return ["ML Engineer","Data Scientist"];
+  }
+  if (anyMatch(["sql","etl","warehouse","spark","hadoop","airflow"])){
+    return ["Data Engineer"];
+  }
+  return ["Data Scientist"];
+}
+
+function inferVolume(tags){
+  tags = tags || [];
+  const T = tags.map(function(t){ return t.toLowerCase(); });
+  function anyMatch(keywords){
+    for (let i = 0; i < T.length; i++){
+      for (let j = 0; j < keywords.length; j++){
+        if (T[i].indexOf(keywords[j]) !== -1) return true;
+      }
+    }
+    return false;
+  }
+  if (anyMatch(["transformer","gan","vae","diffusion"])) return "3B";
+  if (anyMatch(["cnn","rnn","lstm","pytorch","keras"])) return "3A";
+  if (anyMatch(["xgboost","random forest","boosting","svm","shap"])) return "2B";
+  if (anyMatch(["regression","classification","metrics"])) return "2A";
+  if (anyMatch(["pandas","numpy"])) return "1C";
+  if (anyMatch(["sql","window","join"])) return "1B";
+  if (anyMatch(["mongodb","nosql"])) return "1E";
+  if (anyMatch(["feature","encoding","scaling"])) return "1F";
+  return "";
+}
+
+/* ===================== RENDERING ========================= */
+function setVolumesDropdown(){
+  const sel = document.getElementById("volume");
+  sel.innerHTML = '<option value="">All volumes</option>';
+  VOLUMES.forEach(function(v){
+    const o = document.createElement("option");
+    o.value = v;
+    o.textContent = v;
+    sel.appendChild(o);
+  });
+}
+
+function renderOverview(items){
+  const byVol  = {};
+  const byRole = {};
+  const byDiff = {};
+  items.forEach(function(x){
+    const v = x.volume || "";
+    byVol[v] = (byVol[v] || 0) + 1;
+    (x.roles || []).forEach(function(r){
+      byRole[r] = (byRole[r] || 0) + 1;
+    });
+    const d = x.difficulty || "";
+    byDiff[d] = (byDiff[d] || 0) + 1;
+  });
+  function toList(o){
+    const keys = Object.keys(o).sort();
+    return keys.map(function(k){
+      return '<div><strong>' + escapeHtml(k || "—") + "</strong>: " + o[k] + "</div>";
+    }).join("");
+  }
+  document.getElementById("overview").innerHTML =
+    '<div><strong>Total</strong>: ' + items.length + "</div>" +
+    "<h4>By Volume</h4>"    + (toList(byVol)  || "<em>—</em>") +
+    "<h4>By Role</h4>"      + (toList(byRole) || "<em>—</em>") +
+    "<h4>By Difficulty</h4>"+ (toList(byDiff) || "<em>—</em>");
+  document.getElementById("stats").textContent =
+    "Loaded " + ALL.length + " questions • Showing " + items.length + ".";
+}
+
+function renderChunk(items){
+  const list = document.getElementById("list");
+  const end = Math.min(RENDERED + PAGE_SIZE, items.length);
+  for (let i = RENDERED; i < end; i++){
+    const x = items[i];
+    const div = document.createElement("div");
+    div.className = "q";
+    div.innerHTML =
+      '<div class="meta">' +
+        escapeHtml(x.id || "") +
+        " • Vol " + escapeHtml(x.volume || "") +
+        " • " + escapeHtml(x.section || "") +
+        " • Topic: " + escapeHtml(x.topic || "") +
+      "</div>" +
+      "<h4>" + escapeHtml(x.question || "") + "</h4>" +
+      '<p class="meta">Roles: ' + escapeHtml((x.roles || []).join(", ")) +
+      " • Difficulty: " + escapeHtml(x.difficulty || "") +
+      " • Frequency: " + escapeHtml(x.frequency || "") + "</p>" +
+      "<div>" +
+        (x.tags || []).map(function(t){
+          return '<span class="tag">' + escapeHtml(t) + "</span>";
+        }).join("") +
+      "</div>" +
+      (x.answer
+        ? '<details><summary>Show guidance</summary><p>' +
+            escapeHtml(x.answer) +
+          "</p></details>"
+        : "");
+    list.appendChild(div);
+  }
+  RENDERED = end;
+  const btn = document.getElementById("loadMore");
+  if (RENDERED >= items.length){
+    btn.classList.add("hidden");
+  } else {
+    btn.classList.remove("hidden");
+  }
+  document.getElementById("renderInfo").textContent =
+    items.length ? ("Showing " + RENDERED + "/" + items.length)
+                 : "No questions match filters.";
+}
+
+function resetList(items){
+  document.getElementById("list").innerHTML = "";
+  RENDERED = 0;
+  renderChunk(items);
+}
+
+/* ================== SEARCH & FILTERS ===================== */
+function buildFuse(items){
+  if (typeof Fuse === "undefined"){
+    fuse = null;
+    return;
+  }
+  fuse = new Fuse(items, {
+    keys:["question","topic","section","tags","id"],
+    threshold:0.35,
+    ignoreLocation:true
+  });
+}
+
+function currentFilters(){
+  return {
+    text: document.getElementById("q").value.trim(),
+    vol:  document.getElementById("volume").value,
+    role: document.getElementById("role").value,
+    diff: document.getElementById("difficulty").value,
+    freq: document.getElementById("frequency").value
+  };
+}
+
+function applyFilters(){
+  const f = currentFilters();
+  let items = ALL.slice();
+
+  if (f.text){
+    if (fuse){
+      items = fuse.search(f.text).map(function(r){ return r.item; });
+    } else {
+      const q = f.text.toLowerCase();
+      items = items.filter(function(x){
+        const qn = (x.question || "").toLowerCase();
+        const tp = (x.topic || "").toLowerCase();
+        const sc = (x.section || "").toLowerCase();
+        const tagMatch = (x.tags || []).some(function(t){
+          return (t || "").toLowerCase().indexOf(q) !== -1;
+        });
+        return qn.indexOf(q) !== -1 ||
+               tp.indexOf(q) !== -1 ||
+               sc.indexOf(q) !== -1 ||
+               tagMatch;
+      });
+    }
+  }
+
+  items = items.filter(function(x){
+    if (f.vol  && x.volume !== f.vol) return false;
+    if (f.role && !(x.roles || []).includes(f.role)) return false;
+    if (f.diff && x.difficulty !== f.diff) return false;
+    if (f.freq && x.frequency !== f.freq) return false;
+    return true;
+  });
+
+  FILTERED = items;
+  renderOverview(FILTERED);
+  resetList(FILTERED);
+}
+
+/* ================== EXPORT & PRINT ======================= */
+function exportCsv(items){
+  const cols = [
+    "id","volume","section","topic",
+    "question","answer","roles",
+    "difficulty","frequency","tags"
+  ];
+  const lines = [cols.join(",")];
+  items.forEach(function(x){
+    const row = [
+      x.id,
+      x.volume,
+      x.section,
+      x.topic,
+      (x.question || "").replace(/"/g,'""'),
+      (x.answer   || "").replace(/"/g,'""'),
+      (x.roles    || []).join("|"),
+      x.difficulty || "",
+      x.frequency  || "",
+      (x.tags     || []).join("|")
+    ].map(function(v){
+      return '"' + (v == null ? "" : v) + '"';
+    });
+    lines.push(row.join(","));
+  });
+  const blob = new Blob([lines.join("\n")], {type:"text/csv;charset=utf-8;"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "interview_questions_filtered.csv";
+  a.click();
+}
+
+function printView(items){
+  window.print();
+}
+
+/* =================== LOADING SOURCES ===================== */
+async function fetchText(src){
+  const res = await fetch(src, {cache:"no-store"});
+  if (!res.ok){
+    throw new Error("Fetch failed: " + src + " (" + res.status + ")");
+  }
+  return await res.text();
+}
+
+function normalizeObject(x){
+  let roles = x.roles;
+  if (!Array.isArray(roles)){
+    roles = String(roles || "").split("|").map(function(s){return s.trim();}).filter(Boolean);
+  }
+  let tags = x.tags;
+  if (!Array.isArray(tags)){
+    tags = String(tags || "").split(/[|,]/).map(function(s){return s.trim();}).filter(Boolean);
+  }
+  return {
+    id: x.id || "",
+    volume: x.volume || inferVolume(tags) || "",
+    section: x.section || "",
+    topic: x.topic || "",
+    question: x.question || "",
+    answer: x.answer || "",
+    roles: roles.length ? roles : inferRoles(tags),
+    difficulty: x.difficulty || "",
+    frequency: x.frequency || "",
+    tags: tags
+  };
+}
+
+async function loadSource(src){
+  try{
+    const txt = await fetchText(src);
+    let items = [];
+    if (src.toLowerCase().endsWith(".json")){
+      const arr = JSON.parse(txt);
+      items = arr.map(normalizeObject);
+    } else {
+      const rows = parseCSV(txt);
+      const objs = csvToObjects(rows);
+      items = objs.map(normalizeObject);
+    }
+    return items;
+  } catch(e){
+    console.warn("Source failed:", src, e);
+    return [];
+  }
+}
+
+async function loadAll(){
+  setVolumesDropdown();
+  const sources = LOCAL_SOURCES.concat(REMOTE_SOURCES);
+  const batches = await Promise.all(sources.map(loadSource));
+  ALL = [];
+  batches.forEach(function(b){ ALL = ALL.concat(b); });
+
+  if (!ALL.length){
+    ALL = [{
+      id:"SEED-1",
+      volume:"3B",
+      section:"Transformers",
+      topic:"Attention",
+      question:"Explain scaled dot-product attention in a transformer.",
+      answer:"Describe how queries, keys, and values are combined and why scaling by sqrt(d_k) with softmax is used.",
+      roles:["DL Engineer"],
+      difficulty:"Medium",
+      frequency:"High",
+      tags:["transformers","attention"]
+    }];
+  }
+  buildFuse(ALL);
+  applyFilters();
+}
+
+/* ========================= INIT ========================== */
+function initUI(){
+  document.getElementById("q").addEventListener("input", applyFilters);
+  ["volume","role","difficulty","frequency"].forEach(function(id){
+    document.getElementById(id).addEventListener("input", applyFilters);
+  });
+
+  document.getElementById("random10").addEventListener("click", function(){
+    const items = FILTERED.length ? FILTERED : ALL;
+    const arr = items.slice();
+    for (let i = arr.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    resetList(arr.slice(0,10));
+  });
+
+  document.getElementById("exportCsv").addEventListener("click", function(){
+    exportCsv(FILTERED.length ? FILTERED : ALL);
+  });
+
+  document.getElementById("printView").addEventListener("click", function(){
+    printView(FILTERED.length ? FILTERED : ALL);
+  });
+
+  document.getElementById("resetFilters").addEventListener("click", function(){
+    document.getElementById("q").value = "";
+    document.getElementById("volume").value = "";
+    document.getElementById("role").value = "";
+    document.getElementById("difficulty").value = "";
+    document.getElementById("frequency").value = "";
+    applyFilters();
+  });
+
+  document.getElementById("loadMore").addEventListener("click", function(){
+    renderChunk(FILTERED);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", function(){
+  initUI();
+  loadAll();
+});
+</script>
+</body>
+</html>

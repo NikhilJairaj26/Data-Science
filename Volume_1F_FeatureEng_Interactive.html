@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volume 1F: Feature Engineering - Interactive Textbook</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff9a56 0%, #ff7043 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        header {
+            background: linear-gradient(135deg, #ff9a56 0%, #ff7043 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .content-wrapper { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+        .sidebar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .sidebar h3 { color: #ff7043; margin-bottom: 15px; border-bottom: 2px solid #ff7043; padding-bottom: 10px; font-size: 0.95em; }
+        .sidebar ul { list-style: none; }
+        .sidebar li { margin: 8px 0; }
+        .sidebar a { color: #ff7043; text-decoration: none; padding: 8px 12px; display: block; border-radius: 5px; transition: all 0.3s; font-size: 0.9em; }
+        .sidebar a:hover { background: #f0f0f0; padding-left: 20px; }
+        .main-content { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .section { margin-bottom: 40px; }
+        .section h2 { color: #ff7043; font-size: 2em; margin-bottom: 20px; border-left: 5px solid #ff7043; padding-left: 15px; }
+        .section h3 { color: #e64a19; font-size: 1.5em; margin-top: 25px; margin-bottom: 15px; }
+        .context-box { background: linear-gradient(135deg, #ffe0b2 0%, #ffcc80 100%); border-left: 5px solid #ff7043; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .theory-box { background: #f5f5f5; border: 2px solid #e64a19; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .code-block { background: #2d2d2d; color: #f8f8f2; padding: 20px; border-radius: 5px; overflow-x: auto; margin: 20px 0; font-family: 'Courier New', monospace; font-size: 0.9em; line-height: 1.4; }
+        .resources-box { background: #e3f2fd; border-left: 5px solid #2196f3; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .resource-item { background: white; padding: 12px; margin: 10px 0; border-radius: 5px; border-left: 3px solid #2196f3; }
+        .resource-type { display: inline-block; padding: 3px 8px; border-radius: 3px; font-size: 0.8em; font-weight: bold; margin-right: 8px; }
+        .resource-type.video { background: #ffcdd2; color: #c62828; }
+        .resource-type.website { background: #bbdefb; color: #0d47a1; }
+        .resource-type.tutorial { background: #c8e6c9; color: #1b5e20; }
+        .resource-type.documentation { background: #fff9c4; color: #f57f17; }
+        .exercise { background: #fff3e0; border-left: 5px solid #ff9800; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .quiz { background: #e8f5e9; border-left: 5px solid #4caf50; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .challenge { background: #fce4ec; border-left: 5px solid #e91e63; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .difficulty { display: inline-block; padding: 5px 10px; border-radius: 20px; font-size: 0.9em; font-weight: bold; margin: 10px 0; }
+        .difficulty.easy { background: #c8e6c9; color: #2e7d32; }
+        .difficulty.medium { background: #ffe0b2; color: #e65100; }
+        .difficulty.hard { background: #ffccbc; color: #d84315; }
+        .button { background: linear-gradient(135deg, #ff9a56 0%, #ff7043 100%); color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 1em; transition: all 0.3s; margin: 10px 5px 10px 0; }
+        .button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255, 112, 67, 0.4); }
+        .diagram { background: #f5f5f5; padding: 20px; margin: 20px 0; border: 1px solid #ddd; border-radius: 5px; font-family: monospace; white-space: pre; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        table th { background: linear-gradient(135deg, #ff9a56 0%, #ff7043 100%); color: white; padding: 12px; text-align: left; }
+        table td { padding: 12px; border-bottom: 1px solid #ddd; }
+        table tr:hover { background: #f5f5f5; }
+        footer { text-align: center; color: white; margin-top: 40px; padding: 20px; }
+        @media (max-width: 768px) { .content-wrapper { grid-template-columns: 1fr; } .sidebar { position: static; } header h1 { font-size: 1.8em; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚙️ Volume 1F: Feature Engineering & Data Preprocessing</h1>
+            <p>Data Cleaning | Scaling | Feature Selection & Creation | Production-Ready Pipelines</p>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="sidebar">
+                <h3>📖 Contents</h3>
+                <ul>
+                    <li><a href="#intro">Introduction</a></li>
+                    <li><a href="#chapter1">Chapter 1: Data Cleaning</a></li>
+                    <li><a href="#section1-1">1.1 Handling Missing Data</a></li>
+                    <li><a href="#section1-2">1.2 Outlier Detection</a></li>
+                    <li><a href="#section1-3">1.3 Duplicates & Errors</a></li>
+                    <li><a href="#chapter2">Chapter 2: Scaling</a></li>
+                    <li><a href="#section2-1">2.1 StandardScaler</a></li>
+                    <li><a href="#section2-2">2.2 MinMaxScaler</a></li>
+                    <li><a href="#section2-3">2.3 Other Scalers</a></li>
+                    <li><a href="#chapter3">Chapter 3: Feature Selection</a></li>
+                    <li><a href="#section3-1">3.1 Statistical Methods</a></li>
+                    <li><a href="#section3-2">3.2 Feature Creation</a></li>
+                    <li><a href="#resources">Resources</a></li>
+                </ul>
+            </div>
+
+            <div class="main-content">
+
+                <div id="intro" class="section">
+                    <h2>Introduction to Volume 1F</h2>
+                    <div class="context-box">
+                        <strong>🎯 Learning Objectives:</strong>
+                        <ul>
+                            <li>Clean and prepare real-world messy data</li>
+                            <li>Handle missing values strategically</li>
+                            <li>Detect and treat outliers</li>
+                            <li>Scale features appropriately</li>
+                            <li>Engineer meaningful features</li>
+                            <li>Build production-ready pipelines</li>
+                        </ul>
+                    </div>
+                    <p><strong>Duration:</strong> 2.5 weeks | <strong>Hours:</strong> 110+ | <strong>Prerequisites:</strong> Volumes 1A-1C (Python, SQL, Pandas)</p>
+                </div>
+
+                <div id="chapter1" class="section">
+                    <h2>📚 CHAPTER 1: Data Cleaning</h2>
+
+                    <div id="section1-1">
+                        <h3>1.1 Handling Missing Data</h3>
+                        <div class="theory-box">
+                            <strong>📌 Missing Data Challenge:</strong>
+                            <p>Real-world datasets are messy. 30-40% of data often has missing values. Strategy matters for model performance.</p>
+                        </div>
+
+                        <h4>Assessment & Strategies</h4>
+                        <div class="code-block"><code><span style="color: #75715e;"># Assess missing data</span>
+<span style="color: #ff79c6;">import</span> pandas <span style="color: #ff79c6;">as</span> pd
+<span style="color: #ff79c6;">import</span> numpy <span style="color: #ff79c6;">as</span> np
+
+df.isnull().sum()                    <span style="color: #75715e;"># Count per column</span>
+missing_pct = df.isnull().sum() / len(df) * 100
+print(missing_pct[missing_pct > 0])  <span style="color: #75715e;"># Show % missing</span>
+
+<span style="color: #75715e;"># Strategy 1: Drop (if <5% missing)</span>
+df_clean = df.dropna()
+df_clean = df.dropna(subset=['critical_col'])
+
+<span style="color: #75715e;"># Strategy 2: Fill with constant</span>
+df.fillna(0)                    <span style="color: #75715e;"># Fill with 0</span>
+df.fillna('Unknown')            <span style="color: #75715e;"># Fill with category</span>
+df.fillna(df.mean())            <span style="color: #75715e;"># Fill with mean</span>
+df.fillna(df.median())          <span style="color: #75715e;"># Fill with median (robust)</span>
+
+<span style="color: #75715e;"># Strategy 3: Forward/Backward fill (time series)</span>
+df.fillna(method='ffill')       <span style="color: #75715e;"># Forward fill</span>
+df.fillna(method='bfill')       <span style="color: #75715e;"># Backward fill</span>
+
+<span style="color: #75715e;"># Strategy 4: Interpolation</span>
+df.interpolate(method='linear') <span style="color: #75715e;"># Linear interpolation</span>
+
+<span style="color: #75715e;"># Strategy 5: Model-based (KNN, MICE)</span>
+<span style="color: #ff79c6;">from</span> sklearn.impute <span style="color: #ff79c6;">import</span> KNNImputer
+imputer = KNNImputer(n_neighbors=5)
+df_imputed = pd.DataFrame(imputer.fit_transform(df))
+                        </code></div>
+
+                        <div class="resources-box">
+                            <h4>📚 Learn More: Missing Data</h4>
+                            <div class="resource-item">
+                                <span class="resource-type tutorial">Tutorial</span>
+                                <strong>Pandas Missing Data Tutorial</strong>
+                                <a href="https://pandas.pydata.org/docs/user_guide/missing_data.html" target="_blank">https://pandas.pydata.org/docs/user_guide/missing_data.html</a>
+                            </div>
+                            <div class="resource-item">
+                                <span class="resource-type video">Video</span>
+                                <strong>YouTube: Handling Missing Data</strong>
+                                <a href="https://www.youtube.com/results?search_query=handling+missing+data+python" target="_blank">Search: handling missing data python</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="section1-2">
+                        <h3>1.2 Outlier Detection & Treatment</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># Method 1: IQR (Interquartile Range)</span>
+Q1 = df['price'].quantile(0.25)
+Q3 = df['price'].quantile(0.75)
+IQR = Q3 - Q1
+outliers = (df['price'] < Q1 - 1.5*IQR) | (df['price'] > Q3 + 1.5*IQR)
+df_clean = df[~outliers]  <span style="color: #75715e;"># Remove outliers</span>
+
+<span style="color: #75715e;"># Method 2: Z-Score</span>
+<span style="color: #ff79c6;">from</span> scipy <span style="color: #ff79c6;">import</span> stats
+z_scores = np.abs(stats.zscore(df['price']))
+outliers = z_scores > 3  <span style="color: #75715e;"># Z-score > 3</span>
+
+<span style="color: #75715e;"># Method 3: Isolation Forest (unsupervised)</span>
+<span style="color: #ff79c6;">from</span> sklearn.ensemble <span style="color: #ff79c6;">import</span> IsolationForest
+iso_forest = IsolationForest(contamination=0.1)
+outliers = iso_forest.fit_predict(df[['price']])
+
+<span style="color: #75715e;"># Treatment options:</span>
+<span style="color: #75715e;"># 1. Remove outliers</span>
+<span style="color: #75715e;"># 2. Cap at percentile (95th)</span>
+df['price'] = df['price'].clip(upper=df['price'].quantile(0.95))
+<span style="color: #75715e;"># 3. Transform (log, sqrt)</span>
+df['price'] = np.log1p(df['price'])
+                        </code></div>
+
+                        <div class="exercise">
+                            <h4>✏️ Exercise 1.2.1: Outlier Detection</h4>
+                            <p><strong>Dataset:</strong> Housing prices with outliers</p>
+                            <ol>
+                                <li>Identify outliers using IQR method</li>
+                                <li>Compare with Z-score method</li>
+                                <li>Decide: Remove or cap?</li>
+                                <li>Measure impact on model</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div id="section1-3">
+                        <h3>1.3 Duplicates & Data Errors</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># Find duplicates</span>
+df.duplicated()                     <span style="color: #75715e;"># Boolean mask</span>
+df.duplicated().sum()               <span style="color: #75715e;"># Count</span>
+df.duplicated(subset=['email'])     <span style="color: #75715e;"># Check specific columns</span>
+
+<span style="color: #75715e;"># Remove duplicates</span>
+df_clean = df.drop_duplicates()
+df_clean = df.drop_duplicates(subset=['user_id'], keep='first')
+
+<span style="color: #75715e;"># Data type errors</span>
+df['date'] = pd.to_datetime(df['date'])
+df['age'] = pd.to_numeric(df['age'], errors='coerce')
+df['category'] = df['category'].astype('category')
+
+<span style="color: #75715e;"># Consistency checks</span>
+<span style="color: #75715e;"># Check age range</span>
+invalid_ages = (df['age'] < 0) | (df['age'] > 150)
+<span style="color: #75715e;"># Check future dates</span>
+invalid_dates = df['date'] > pd.Timestamp.now()
+                        </code></div>
+
+                        <div class="quiz">
+                            <h4>🧪 Quiz 1.3: Data Cleaning</h4>
+                            <div class="quiz-question">
+                                <strong>What does drop_duplicates() do?</strong>
+                                <input type="radio" name="q1"> A) Removes rows that are completely identical<br/>
+                                <input type="radio" name="q1"> B) Keeps first occurrence, removes others<br/>
+                                <input type="radio" name="q1"> C) Both A and B<br/>
+                                <input type="radio" name="q1"> D) None of above
+                            </div>
+                            <button class="button" onclick="alert('Answer: C) By default keeps first, removes duplicates')">Check</button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="chapter2" class="section">
+                    <h2>📚 CHAPTER 2: Feature Scaling</h2>
+
+                    <div id="section2-1">
+                        <h3>2.1 StandardScaler (Z-Score Normalization)</h3>
+
+                        <div class="theory-box">
+                            <strong>📌 Why Scale?</strong>
+                            <p>Algorithms like KNN, SVM, neural networks are distance-based. Unscaled features with different ranges dominate.</p>
+                        </div>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># StandardScaler: (x - mean) / std</span>
+<span style="color: #ff79c6;">from</span> sklearn.preprocessing <span style="color: #ff79c6;">import</span> StandardScaler
+
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X_train)  <span style="color: #75715e;"># Fit and transform train</span>
+X_test_scaled = scaler.transform(X_test)  <span style="color: #75715e;"># Only transform test</span>
+
+<span style="color: #75715e;"># Result: mean=0, std=1</span>
+<span style="color: #75715e;"># Good for: Linear models, KNN, neural networks</span>
+<span style="color: #75715e;"># Affected by outliers: Yes</span>
+
+<span style="color: #75715e;"># Apply to specific columns</span>
+df[['age', 'income']] = scaler.fit_transform(df[['age', 'income']])
+                        </code></div>
+                    </div>
+
+                    <div id="section2-2">
+                        <h3>2.2 MinMaxScaler (0-1 Normalization)</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># MinMaxScaler: (x - min) / (max - min)</span>
+<span style="color: #ff79c6;">from</span> sklearn.preprocessing <span style="color: #ff79c6;">import</span> MinMaxScaler
+
+scaler = MinMaxScaler(feature_range=(0, 1))
+X_scaled = scaler.fit_transform(X_train)
+
+<span style="color: #75715e;"># Result: All values between 0 and 1</span>
+<span style="color: #75715e;"># Good for: Neural networks, algorithms sensitive to feature magnitude</span>
+<span style="color: #75715e;"># Affected by outliers: Severely (min/max pulled)</span>
+
+<span style="color: #75715e;"># Custom range</span>
+scaler = MinMaxScaler(feature_range=(-1, 1))  <span style="color: #75715e;"># [-1, 1] instead</span>
+                        </code></div>
+
+                        <h4>Comparison: StandardScaler vs MinMaxScaler</h4>
+                        <table>
+                            <tr>
+                                <th>Aspect</th>
+                                <th>StandardScaler</th>
+                                <th>MinMaxScaler</th>
+                            </tr>
+                            <tr>
+                                <td><strong>Formula</strong></td>
+                                <td>(x - mean) / std</td>
+                                <td>(x - min) / (max - min)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Output Range</strong></td>
+                                <td>[-∞, +∞] (usually -3 to 3)</td>
+                                <td>[0, 1]</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Outlier Sensitive</strong></td>
+                                <td>Moderate</td>
+                                <td>Very</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Best For</strong></td>
+                                <td>Linear models, neural nets</td>
+                                <td>Bounded algorithms (NN)</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div id="section2-3">
+                        <h3>2.3 Other Scalers & Encoders</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># RobustScaler (resistant to outliers)</span>
+<span style="color: #ff79c6;">from</span> sklearn.preprocessing <span style="color: #ff79c6;">import</span> RobustScaler
+scaler = RobustScaler()  <span style="color: #75715e;"># Uses median and IQR</span>
+
+<span style="color: #75715e;"># Categorical encoding</span>
+<span style="color: #ff79c6;">from</span> sklearn.preprocessing <span style="color: #ff79c6;">import</span> LabelEncoder
+le = LabelEncoder()
+df['color'] = le.fit_transform(['red', 'blue', 'red'])
+
+<span style="color: #75715e;"># One-Hot Encoding</span>
+<span style="color: #ff79c6;">from</span> sklearn.preprocessing <span style="color: #ff79c6;">import</span> OneHotEncoder
+ohe = OneHotEncoder()
+encoded = ohe.fit_transform(df[['color']])
+
+<span style="color: #75715e;"># Target Encoding (advanced)</span>
+<span style="color: #75715e;"># Replace category with mean target value</span>
+target_means = df.groupby('category')['target'].mean()
+df['category_encoded'] = df['category'].map(target_means)
+                        </code></div>
+
+                        <div class="challenge">
+                            <h4>💡 Challenge 2.3.1: Scaling Pipeline</h4>
+                            <span class="difficulty medium">⭐⭐⭐ Medium | 25 min</span>
+                            <p><strong>Create preprocessing pipeline:</strong></p>
+                            <ul>
+                                <li>Handle missing values</li>
+                                <li>Encode categorical features</li>
+                                <li>Scale numerical features</li>
+                                <li>Fit on train, apply to test</li>
+                            </ul>
+                            <button class="button" onclick="alert('Hint: Use sklearn Pipeline for reproducibility')">Get Hint</button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="chapter3" class="section">
+                    <h2>📚 CHAPTER 3: Feature Engineering</h2>
+
+                    <div id="section3-1">
+                        <h3>3.1 Feature Selection</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># Statistical feature selection</span>
+<span style="color: #ff79c6;">from</span> sklearn.feature_selection <span style="color: #ff79c6;">import</span> SelectKBest, f_classif
+selector = SelectKBest(f_classif, k=10)  <span style="color: #75715e;"># Top 10 features</span>
+X_selected = selector.fit_transform(X, y)
+
+<span style="color: #75715e;"># Feature importance from tree models</span>
+<span style="color: #ff79c6;">from</span> sklearn.ensemble <span style="color: #ff79c6;">import</span> RandomForestClassifier
+rf = RandomForestClassifier()
+rf.fit(X, y)
+importances = rf.feature_importances_
+top_features = np.argsort(importances)[-10:]  <span style="color: #75715e;"># Top 10</span>
+
+<span style="color: #75715e;"># Remove low variance features</span>
+<span style="color: #ff79c6;">from</span> sklearn.feature_selection <span style="color: #ff79c6;">import</span> VarianceThreshold
+selector = VarianceThreshold(threshold=0.01)
+X_filtered = selector.fit_transform(X)
+
+<span style="color: #75715e;"># Correlation filtering</span>
+corr = df.corr()
+high_corr = np.where(corr > 0.9)  <span style="color: #75715e;"># Multicollinearity</span>
+                        </code></div>
+                    </div>
+
+                    <div id="section3-2">
+                        <h3>3.2 Feature Creation & Engineering</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># Polynomial features</span>
+<span style="color: #ff79c6;">from</span> sklearn.preprocessing <span style="color: #ff79c6;">import</span> PolynomialFeatures
+poly = PolynomialFeatures(degree=2)
+X_poly = poly.fit_transform(X)  <span style="color: #75715e;"># Adds x^2, x1*x2, etc</span>
+
+<span style="color: #75715e;"># Interaction features</span>
+df['age_income'] = df['age'] * df['income']
+
+<span style="color: #75715e;"># Log transformation</span>
+df['log_price'] = np.log1p(df['price'])
+
+<span style="color: #75715e;"># Binning/Discretization</span>
+df['age_bin'] = pd.cut(df['age'], bins=[0, 18, 35, 50, 100])
+
+<span style="color: #75715e;"># Time-based features</span>
+df['date'] = pd.to_datetime(df['date'])
+df['year'] = df['date'].dt.year
+df['month'] = df['date'].dt.month
+df['day_of_week'] = df['date'].dt.dayofweek
+
+<span style="color: #75715e;"># Text features</span>
+df['text_length'] = df['description'].str.len()
+df['word_count'] = df['description'].str.split().str.len()
+                        </code></div>
+
+                        <div class="resources-box">
+                            <h4>📚 Learn More: Feature Engineering</h4>
+                            <div class="resource-item">
+                                <span class="resource-type website">Website</span>
+                                <strong>Scikit-Learn Preprocessing</strong>
+                                <a href="https://scikit-learn.org/stable/modules/preprocessing.html" target="_blank">https://scikit-learn.org/stable/modules/preprocessing.html</a>
+                            </div>
+                            <div class="resource-item">
+                                <span class="resource-type video">Video</span>
+                                <strong>YouTube: Feature Engineering Complete</strong>
+                                <a href="https://www.youtube.com/results?search_query=feature+engineering+machine+learning" target="_blank">Search: feature engineering machine learning</a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="resources" class="section">
+                    <h2>📚 Complete Resource Library</h2>
+
+                    <div class="resources-box">
+                        <h3>🌐 Essential Resources</h3>
+
+                        <div class="resource-item">
+                            <span class="resource-type documentation">Documentation</span>
+                            <strong>Scikit-Learn Preprocessing</strong>
+                            <a href="https://scikit-learn.org/stable/modules/preprocessing.html" target="_blank">https://scikit-learn.org/stable/modules/preprocessing.html</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type tutorial">Tutorial</span>
+                            <strong>Real Python: Feature Engineering</strong>
+                            <a href="https://realpython.com/" target="_blank">https://realpython.com/ (search feature engineering)</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type video">Video</span>
+                            <strong>YouTube: Data Preprocessing Tutorial</strong>
+                            <a href="https://www.youtube.com/results?search_query=data+preprocessing+python" target="_blank">Search: data preprocessing python</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type website">Website</span>
+                            <strong>Kaggle: Feature Engineering</strong>
+                            <a href="https://www.kaggle.com/learn/feature-engineering" target="_blank">https://www.kaggle.com/learn/feature-engineering</a>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="challenge" style="background: linear-gradient(135deg, #ffe0b2 0%, #ffcc80 100%); border: none;">
+                    <h2 style="color: #e64a19; border-left-color: #e64a19;">🎮 Capstone Project: Complete Preprocessing Pipeline</h2>
+                    <p><strong>Build end-to-end pipeline:</strong></p>
+                    <ul>
+                        <li>Load real-world messy dataset</li>
+                        <li>Handle missing values strategically</li>
+                        <li>Detect and treat outliers</li>
+                        <li>Engineer meaningful features</li>
+                        <li>Scale appropriately</li>
+                        <li>Document decisions and rationale</li>
+                    </ul>
+                    <button class="button" onclick="alert('Project: Use sklearn Pipeline for reproducibility and deployment readiness')">Get Started</button>
+                </div>
+
+            </div>
+
+        </div>
+
+        <footer>
+            <p>⚙️ Volume 1F: Feature Engineering & Preprocessing | Interactive Textbook</p>
+            <p>© 2025 | All Rights Reserved</p>
+        </footer>
+    </div>
+</body>
+</html>

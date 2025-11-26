@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Solution – 2A Challenge 2.3.1: Regression Comparison</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <style>
+    body{
+      font-family:Segoe UI,Tahoma,Arial,sans-serif;
+      background:linear-gradient(135deg,#667eea,#764ba2);
+      color:#333;
+      margin:0;
+    }
+    .wrap{
+      max-width:960px;
+      margin:0 auto;
+      padding:24px;
+    }
+    header{
+      color:#fff;
+      margin:0 0 16px;
+    }
+    header a{
+      color:#fff;
+      text-decoration:none;
+      margin-right:12px;
+    }
+    .card{
+      background:#fff;
+      border-radius:10px;
+      box-shadow:0 6px 18px rgba(0,0,0,.12);
+      padding:16px;
+      margin:0 0 16px;
+    }
+    pre{
+      background:#263238;
+      color:#eceff1;
+      padding:12px;
+      border-radius:8px;
+      overflow:auto;
+      font-size:0.9rem;
+      line-height:1.4;
+    }
+    code{
+      font-family:Consolas,Monaco,monospace;
+    }
+    .muted{
+      color:#666;
+      font-size:.9rem;
+    }
+    .btn{
+      display:inline-block;
+      background:#667eea;
+      color:#fff;
+      padding:8px 12px;
+      border-radius:6px;
+      text-decoration:none;
+      margin-top:8px;
+    }
+    .btn:hover{
+      background:#5565d4;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧩 2A – Challenge 2.3.1: Regression Comparison</h1>
+    <p>
+      <a href="../../index.html">🏠 Home</a>
+      <a href="../index.html">🧭 Solution Bank</a>
+      <a href="../../Volume_2A_ML_Regression_Classification.html">📘 Open Volume 2A</a>
+    </p>
+  </header>
+
+  <section class="card">
+    <h3>Problem</h3>
+    <p>
+      Compare Linear Regression, Polynomial Regression (degree 2), Ridge Regression,
+      and Random Forest on a housing dataset using RMSE and R².
+      Report cross‑validation scores and discuss bias/variance trade‑offs.
+    </p>
+  </section>
+
+  <section class="card">
+    <h3>Video walkthrough</h3>
+    <p class="muted">
+      The player below starts at 30 seconds with captions and standard controls.
+      To enable autoplay, add <code>autoplay=1</code> and start muted to comply
+      with common browser autoplay policies.
+    </p>
+    <div style="aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden">
+      <iframe
+        width="100%" height="100%"
+        src="https://www.youtube.com/embed/u2OSemc72sM?controls=1&modestbranding=1&cc_load_policy=1&start=30"
+        title="Regression Comparison – Walkthrough"
+        frameborder="0"
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen>
+      </iframe>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>Compact solution (scikit‑learn)</h3>
+    <pre><code>import numpy as np
+from sklearn.model_selection import cross_val_score, KFold
+from sklearn.metrics import mean_squared_error, r2_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+from sklearn.linear_model import LinearRegression, Ridge
+from sklearn.ensemble import RandomForestRegressor
+
+# X: feature matrix, y: target (e.g. house price)
+X, y = ...  # load features and target
+cv = KFold(n_splits=5, shuffle=True, random_state=42)
+
+models = {
+    "Linear": LinearRegression(),
+    "Poly2": make_pipeline(PolynomialFeatures(2), LinearRegression()),
+    "Ridge": make_pipeline(StandardScaler(with_mean=False), Ridge(alpha=1.0)),
+    "RF": RandomForestRegressor(n_estimators=200, random_state=42, n_jobs=-1),
+}
+
+def rmse_cv(model):
+    scores = -cross_val_score(
+        model, X, y,
+        scoring="neg_root_mean_squared_error",
+        cv=cv
+    )
+    return scores.mean(), scores.std()
+
+for name, model in models.items():
+    mean_rmse, std_rmse = rmse_cv(model)
+    print(f"{name:6s} | RMSE: {mean_rmse:.3f} ± {std_rmse:.3f}")
+    # Optional: fit on train, evaluate on held-out test for R²
+    # model.fit(X_train, y_train)
+    # pred = model.predict(X_test)
+    # print("R2:", r2_score(y_test, pred))</code></pre>
+    <p class="muted">
+      Interpretation: Linear and Polynomial (degree 2) focus on low bias but can have higher variance;
+      Ridge adds L2 regularization to control variance by shrinking coefficients;
+      Random Forest reduces bias with nonlinear splits but can overfit if not tuned,
+      so cross‑validation and hyperparameter tuning are essential.
+    </p>
+  </section>
+
+  <section class="card">
+    <h3>Notes</h3>
+    <ul>
+      <li>Use the same cross‑validation folds for all models so scores are comparable.</li>
+      <li>Try <code>RidgeCV</code> with multiple alphas and tune Random Forest depth/estimators to study bias‑variance behavior.</li>
+      <li>Log metrics to CSV and plot RMSE and R² versus model complexity for your portfolio.</li>
+    </ul>
+    <a class="btn" href="../index.html">← Back to Solution Bank</a>
+  </section>
+</div>
+</body>
+</html>

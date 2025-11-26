@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Solution – 1A Challenge 1.4.2: Comprehension vs map()</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <style>
+    body{
+      font-family:Segoe UI,Tahoma,Arial,sans-serif;
+      background:linear-gradient(135deg,#667eea,#764ba2);
+      color:#333;
+      margin:0;
+    }
+    .wrap{
+      max-width:960px;
+      margin:0 auto;
+      padding:24px;
+    }
+    header{
+      color:#fff;
+      margin:0 0 16px;
+    }
+    header a{
+      color:#fff;
+      text-decoration:none;
+      margin-right:12px;
+    }
+    .card{
+      background:#fff;
+      border-radius:10px;
+      box-shadow:0 6px 18px rgba(0,0,0,.12);
+      padding:16px;
+      margin:0 0 16px;
+    }
+    pre{
+      background:#263238;
+      color:#eceff1;
+      padding:12px;
+      border-radius:8px;
+      overflow:auto;
+      font-size:0.9rem;
+      line-height:1.4;
+    }
+    code{
+      font-family:Consolas,Monaco,monospace;
+    }
+    .muted{
+      color:#666;
+      font-size:.9rem;
+    }
+    .btn{
+      display:inline-block;
+      background:#667eea;
+      color:#fff;
+      padding:8px 12px;
+      border-radius:6px;
+      text-decoration:none;
+      margin-top:8px;
+    }
+    .btn:hover{
+      background:#5565d4;
+    }
+    ul{padding-left:20px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧩 1A – Challenge 1.4.2: Comprehension vs map()</h1>
+    <p>
+      <a href="../../index.html">🏠 Home</a>
+      <a href="../index.html">🧭 Solution Bank</a>
+      <a href="../../Volume_1A_Python_Fundamentals.html">📘 Open Volume 1A</a>
+    </p>
+  </header>
+
+  <section class="card">
+    <h3>Problem</h3>
+    <p>
+      Given a list of numbers, produce a new list with each element doubled using:
+      (1) a list comprehension and (2) <code>map()</code> with a function.
+      Compare readability, flexibility, and when you would prefer each style.
+    </p>
+  </section>
+
+  <section class="card">
+    <h3>Example solution</h3>
+    <pre><code># Input list
+nums = [1, 2, 3, 4, 5]
+
+# 1) List comprehension
+doubled_comp = [x * 2 for x in nums]
+
+# 2) map() with a named function
+def double(x: int) -> int:
+    return x * 2
+
+doubled_map = list(map(double, nums))
+
+print(doubled_comp)  # [2, 4, 6, 8, 10]
+print(doubled_map)   # [2, 4, 6, 8, 10]</code></pre>
+    <p class="muted">
+      Both approaches compute the same result, but the comprehension keeps the
+      transformation inline and is often more readable for simple expressions.
+    </p>
+  </section>
+
+  <section class="card">
+    <h3>More realistic example</h3>
+    <pre><code># Convert a list of Celsius temperatures to Fahrenheit
+
+celsius = [0.0, 12.5, 25.0, 37.0]
+
+# Comprehension
+fahrenheit_comp = [c * 9 / 5 + 32 for c in celsius]
+
+# map() with lambda
+fahrenheit_map = list(map(lambda c: c * 9 / 5 + 32, celsius))
+
+print(fahrenheit_comp)
+print(fahrenheit_map)</code></pre>
+    <p class="muted">
+      For short one‑liner transforms, comprehensions avoid the extra
+      <code>lambda</code> or named function that <code>map()</code> needs.
+    </p>
+  </section>
+
+  <section class="card">
+    <h3>Discussion: when to use what</h3>
+    <ul>
+      <li>
+        <strong>Readability:</strong>
+        List comprehensions are usually clearer for simple transformations and filters;
+        many Python codebases prefer them for this reason.
+      </li>
+      <li>
+        <strong>Composability:</strong>
+        <code>map()</code> can be convenient if you already have a well‑named function
+        and want to reuse it across different iterables.
+      </li>
+      <li>
+        <strong>Multiple inputs:</strong>
+        <code>map()</code> naturally handles multiple iterables
+        (for example, <code>map(f, xs, ys)</code>), whereas comprehensions often
+        need <code>zip()</code> to express the same idea.
+      </li>
+      <li>
+        <strong>Idiomatic Python:</strong>
+        For pure “transform this list” tasks, comprehensions are generally
+        considered the more idiomatic choice in modern Python.
+      </li>
+    </ul>
+    <a class="btn" href="../index.html">← Back to Solution Bank</a>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volume 1D: NumPy & Linear Algebra - Interactive Textbook</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        header {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .content-wrapper { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+        .sidebar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .sidebar h3 { color: #ff6b9d; margin-bottom: 15px; border-bottom: 2px solid #ff6b9d; padding-bottom: 10px; }
+        .sidebar ul { list-style: none; }
+        .sidebar li { margin: 8px 0; }
+        .sidebar a {
+            color: #ff6b9d;
+            text-decoration: none;
+            padding: 8px 12px;
+            display: block;
+            border-radius: 5px;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+        .sidebar a:hover { background: #f0f0f0; padding-left: 20px; }
+        .main-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .section { margin-bottom: 40px; }
+        .section h2 { color: #ff6b9d; font-size: 2em; margin-bottom: 20px; border-left: 5px solid #ff6b9d; padding-left: 15px; }
+        .section h3 { color: #c44569; font-size: 1.5em; margin-top: 25px; margin-bottom: 15px; }
+        .context-box {
+            background: linear-gradient(135deg, #ffe5ec 0%, #fff0f3 100%);
+            border-left: 5px solid #ff6b9d;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .theory-box {
+            background: #f5f5f5;
+            border: 2px solid #c44569;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+        .resources-box {
+            background: #e3f2fd;
+            border-left: 5px solid #2196f3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .resource-item {
+            background: white;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 3px solid #2196f3;
+        }
+        .resource-type {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        .resource-type.video { background: #ffcdd2; color: #c62828; }
+        .resource-type.website { background: #bbdefb; color: #0d47a1; }
+        .resource-type.tutorial { background: #c8e6c9; color: #1b5e20; }
+        .resource-type.documentation { background: #fff9c4; color: #f57f17; }
+        .exercise { background: #fff3e0; border-left: 5px solid #ff9800; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .quiz { background: #e8f5e9; border-left: 5px solid #4caf50; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .challenge { background: #fce4ec; border-left: 5px solid #e91e63; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .difficulty {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .difficulty.easy { background: #c8e6c9; color: #2e7d32; }
+        .difficulty.medium { background: #ffe0b2; color: #e65100; }
+        .difficulty.hard { background: #ffccbc; color: #d84315; }
+        .button {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            margin: 10px 5px 10px 0;
+        }
+        .button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255, 107, 157, 0.4); }
+        .diagram {
+            background: #f5f5f5;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre;
+            overflow-x: auto;
+        }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        table th { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); color: white; padding: 12px; text-align: left; }
+        table td { padding: 12px; border-bottom: 1px solid #ddd; }
+        table tr:hover { background: #f5f5f5; }
+        footer { text-align: center; color: white; margin-top: 40px; padding: 20px; }
+        @media (max-width: 768px) {
+            .content-wrapper { grid-template-columns: 1fr; }
+            .sidebar { position: static; }
+            header h1 { font-size: 1.8em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔢 Volume 1D: NumPy & Linear Algebra</h1>
+            <p>Array Operations | Mathematical Computing | Performance Optimization</p>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="sidebar">
+                <h3>📖 Contents</h3>
+                <ul>
+                    <li><a href="#intro">Introduction</a></li>
+                    <li><a href="#chapter1">Chapter 1: Arrays</a></li>
+                    <li><a href="#section1-1">1.1 Creating Arrays</a></li>
+                    <li><a href="#section1-2">1.2 Array Operations</a></li>
+                    <li><a href="#section1-3">1.3 Broadcasting</a></li>
+                    <li><a href="#chapter2">Chapter 2: Linear Algebra</a></li>
+                    <li><a href="#section2-1">2.1 Vectors & Matrices</a></li>
+                    <li><a href="#section2-2">2.2 Matrix Operations</a></li>
+                    <li><a href="#section2-3">2.3 Decomposition</a></li>
+                    <li><a href="#chapter3">Chapter 3: Performance</a></li>
+                    <li><a href="#section3-1">3.1 Vectorization</a></li>
+                    <li><a href="#section3-2">3.2 Memory Optimization</a></li>
+                    <li><a href="#resources">Resources</a></li>
+                </ul>
+            </div>
+
+            <div class="main-content">
+
+                <div id="intro" class="section">
+                    <h2>Introduction to Volume 1D</h2>
+                    <div class="context-box">
+                        <strong>🎯 Learning Objectives:</strong>
+                        <ul>
+                            <li>Master NumPy array creation and manipulation</li>
+                            <li>Understand broadcasting mechanism</li>
+                            <li>Learn linear algebra operations</li>
+                            <li>Optimize code for performance</li>
+                            <li>Use NumPy for scientific computing</li>
+                        </ul>
+                    </div>
+                    <p><strong>Duration:</strong> 2.5 weeks | <strong>Hours:</strong> 100+ | <strong>Prerequisites:</strong> Volume 1A (Python)</p>
+                </div>
+
+                <div id="chapter1" class="section">
+                    <h2>📚 CHAPTER 1: NumPy Arrays</h2>
+
+                    <div id="section1-1">
+                        <h3>1.1 Creating and Indexing Arrays</h3>
+                        <div class="theory-box">
+                            <strong>📌 NumPy Arrays:</strong>
+                            <p>N-dimensional array objects optimized for numerical computing. 50-100x faster than Python lists!</p>
+                        </div>
+
+                        <h4>Array Creation</h4>
+                        <div class="code-block"><code>import numpy as np
+
+# Create from Python list
+arr = np.array([1, 2, 3, 4, 5])
+
+# Create from lists (2D)
+matrix = np.array([[1, 2, 3], [4, 5, 6]])
+
+# Special arrays
+zeros = np.zeros((3, 3))      # 3x3 zeros
+ones = np.ones((2, 4))         # 2x4 ones
+identity = np.eye(3)           # 3x3 identity
+arange = np.arange(0, 10, 2)   # [0, 2, 4, 6, 8]
+linspace = np.linspace(0, 1, 5) # 5 evenly spaced
+
+# Random arrays
+random = np.random.rand(3, 3)  # Random 0-1
+randn = np.random.randn(3, 3)  # Normal distribution
+randint = np.random.randint(0, 10, (3, 3)) # Random integers
+                        </code></div>
+
+                        <h4>Indexing and Slicing</h4>
+                        <div class="code-block"><code>arr = np.arange(10)  # [0, 1, 2, ..., 9]
+
+# Basic indexing
+first = arr[0]          # 0
+last = arr[-1]          # 9
+
+# Slicing
+subset = arr[2:7]       # [2, 3, 4, 5, 6]
+step = arr[::2]         # [0, 2, 4, 6, 8]
+
+# 2D indexing
+matrix = np.array([[1, 2, 3], [4, 5, 6]])
+element = matrix[0, 1]  # 2
+row = matrix[0, :]      # [1, 2, 3]
+col = matrix[:, 1]      # [2, 5]
+
+# Boolean indexing
+mask = arr > 5
+filtered = arr[mask]    # [6, 7, 8, 9]
+                        </code></div>
+
+                        <div class="resources-box">
+                            <h4>📚 Learn More: NumPy Arrays</h4>
+                            <div class="resource-item">
+                                <span class="resource-type documentation">Documentation</span>
+                                <strong>NumPy Official Documentation</strong>
+                                <a href="https://numpy.org/doc/stable/" target="_blank">https://numpy.org/doc/stable/</a>
+                            </div>
+                            <div class="resource-item">
+                                <span class="resource-type tutorial">Tutorial</span>
+                                <strong>Real Python: NumPy Tutorial</strong>
+                                <a href="https://realpython.com/numpy-tutorial/" target="_blank">https://realpython.com/numpy-tutorial/</a>
+                            </div>
+                            <div class="resource-item">
+                                <span class="resource-type video">Video</span>
+                                <strong>Data School: NumPy Basics</strong>
+                                <a href="https://www.youtube.com/results?search_query=numpy+tutorial+data+school" target="_blank">Search: numpy tutorial data school</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="section1-2">
+                        <h3>1.2 Array Operations & Broadcasting</h3>
+
+                        <h4>Element-wise Operations</h4>
+                        <div class="code-block"><code># Arithmetic operations
+a = np.array([1, 2, 3])
+b = np.array([4, 5, 6])
+
+add = a + b           # [5, 7, 9]
+subtract = a - b      # [-3, -3, -3]
+multiply = a * b      # [4, 10, 18]
+divide = a / b        # [0.25, 0.4, 0.5]
+power = a ** 2        # [1, 4, 9]
+
+# Comparison
+compare = a > 2       # [False, False, True]
+
+# Universal functions (ufuncs)
+sqrt = np.sqrt(a)
+exp = np.exp(a)
+log = np.log(a)
+sin = np.sin(a)
+                        </code></div>
+
+                        <h4>Broadcasting Explained</h4>
+                        <div class="diagram">
+Broadcasting: Operations on arrays of different shapes
+
+Shape (3, 3):          Shape (3,):
+[[1, 2, 3]            [10, 20, 30]
+ [4, 5, 6]      +     (broadcasts to each row)
+ [7, 8, 9]]
+
+Result (3, 3):
+[[11, 22, 33]
+ [14, 25, 36]
+ [17, 28, 39]]
+
+Rules:
+1. Arrays aligned from right
+2. Dimensions are compatible if equal or one is 1
+3. Missing dimensions treated as 1
+                        </div>
+
+                        <div class="exercise">
+                            <h4>✏️ Exercise 1.2.1: Broadcasting</h4>
+                            <p>Predict the output:</p>
+                            <ol>
+                                <li>np.array([[1,2],[3,4]]) + np.array([10, 20])</li>
+                                <li>np.array([[1],[2],[3]]) * np.array([1,2,3,4])</li>
+                            </ol>
+                            <button class="button" onclick="alert('1) [[11,22],[13,24]]\\n2) Will error (shapes incompatible)')">Show Solution</button>
+                        </div>
+                    </div>
+
+                    <div id="section1-3">
+                        <h3>1.3 Shape Manipulation & Reshaping</h3>
+
+                        <div class="code-block"><code>arr = np.arange(12)  # [0, 1, 2, ..., 11]
+
+# Reshape
+reshaped = arr.reshape(3, 4)  # 3x4 matrix
+# [[0, 1, 2, 3],
+#  [4, 5, 6, 7],
+#  [8, 9, 10, 11]]
+
+# Flatten
+flat = reshaped.flatten()  # Back to 1D
+
+# Transpose
+transposed = reshaped.T
+
+# Stack arrays
+a = np.array([1, 2, 3])
+b = np.array([4, 5, 6])
+stacked = np.stack([a, b])  # [[1, 2, 3], [4, 5, 6]]
+
+# Concatenate
+concatenated = np.concatenate([a, b])  # [1, 2, 3, 4, 5, 6]
+                        </code></div>
+                    </div>
+
+                </div>
+
+                <div id="chapter2" class="section">
+                    <h2>📚 CHAPTER 2: Linear Algebra</h2>
+
+                    <div id="section2-1">
+                        <h3>2.1 Vectors and Matrices</h3>
+
+                        <div class="theory-box">
+                            <strong>📌 Linear Algebra:</strong>
+                            <p>Foundation of machine learning. Vectors (1D) and matrices (2D) are fundamental data structures.</p>
+                        </div>
+
+                        <h4>Matrix Basics</h4>
+                        <div class="code-block"><code># Create matrices
+A = np.array([[1, 2], [3, 4], [5, 6]])  # 3x2
+B = np.array([[7, 8, 9], [10, 11, 12]])  # 2x3
+
+# Matrix multiplication
+C = np.dot(A, B)  # 3x3 result
+# or
+C = A @ B  # Python 3.5+ operator
+
+# Vector operations
+v = np.array([1, 2, 3])
+w = np.array([4, 5, 6])
+
+dot_product = np.dot(v, w)  # 1*4 + 2*5 + 3*6 = 32
+cross_product = np.cross(v, w)
+
+# Norms
+norm = np.linalg.norm(v)  # Euclidean norm
+                        </code></div>
+
+                        <div class="quiz">
+                            <h4>🧪 Quiz 2.1: Matrix Multiplication</h4>
+                            <div class="quiz-question">
+                                <strong>If A is (3, 2) and B is (2, 4), what shape is A @ B?</strong>
+                                <input type="radio" name="q1"> A) (3, 2)<br/>
+                                <input type="radio" name="q1"> B) (3, 4)<br/>
+                                <input type="radio" name="q1"> C) (2, 3)<br/>
+                                <input type="radio" name="q1"> D) Error
+                            </div>
+                            <button class="button" onclick="alert('Answer: B) (3, 4)\\nRules: (m,n) @ (n,p) = (m,p)')">Check</button>
+                        </div>
+                    </div>
+
+                    <div id="section2-2">
+                        <h3>2.2 Linear System Solving & Inversion</h3>
+
+                        <div class="code-block"><code># Solve linear system: Ax = b
+A = np.array([[3, 1], [1, 2]])
+b = np.array([9, 8])
+
+x = np.linalg.solve(A, b)  # Solution
+
+# Matrix inverse
+A_inv = np.linalg.inv(A)
+x = A_inv @ b  # Equivalent to solve
+
+# Determinant
+det = np.linalg.det(A)
+
+# Rank
+rank = np.linalg.matrix_rank(A)
+                        </code></div>
+                    </div>
+
+                    <div id="section2-3">
+                        <h3>2.3 Eigenvalues and Decomposition</h3>
+
+                        <div class="code-block"><code># Eigenvalues and eigenvectors
+A = np.array([[4, -2], [1, 1]])
+eigenvalues, eigenvectors = np.linalg.eig(A)
+
+# Singular Value Decomposition (SVD)
+U, S, Vt = np.linalg.svd(A)
+# A ≈ U @ np.diag(S) @ Vt
+
+# QR Decomposition
+Q, R = np.linalg.qr(A)
+# A = Q @ R
+                        </code></div>
+
+                        <div class="resources-box">
+                            <h4>📚 Learn More: Linear Algebra</h4>
+                            <div class="resource-item">
+                                <span class="resource-type tutorial">Tutorial</span>
+                                <strong>Khan Academy: Linear Algebra</strong>
+                                <a href="https://www.khanacademy.org/math/linear-algebra" target="_blank">https://www.khanacademy.org/math/linear-algebra</a>
+                            </div>
+                            <div class="resource-item">
+                                <span class="resource-type video">Video</span>
+                                <strong>3Blue1Brown: Essence of Linear Algebra</strong>
+                                <a href="https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab" target="_blank">https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab</a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="chapter3" class="section">
+                    <h2>📚 CHAPTER 3: Performance & Optimization</h2>
+
+                    <div id="section3-1">
+                        <h3>3.1 Vectorization vs Loops</h3>
+
+                        <div class="code-block"><code>import time
+
+# ❌ SLOW: Python loop
+start = time.time()
+result = []
+for i in range(1000000):
+    result.append(i ** 2)
+print(f"Loop: {time.time() - start:.4f}s")  # ~0.5s
+
+# ✅ FAST: NumPy vectorization
+arr = np.arange(1000000)
+start = time.time()
+result = arr ** 2
+print(f"NumPy: {time.time() - start:.4f}s")  # ~0.001s
+
+# Speedup: 500x faster!
+                        </code></div>
+
+                        <div class="challenge">
+                            <h4>💡 Challenge 3.1.1: Vectorization</h4>
+                            <span class="difficulty medium">⭐⭐⭐ Medium | 20 min</span>
+                            <p><strong>Rewrite using NumPy (no loops):</strong></p>
+                            <ul>
+                                <li>Calculate sum of squares for large array</li>
+                                <li>Element-wise cosine of angles</li>
+                                <li>Distance between vectors</li>
+                            </ul>
+                            <button class="button" onclick="alert('Hint: Use np operations directly, avoid for loops')">Get Hint</button>
+                        </div>
+                    </div>
+
+                    <div id="section3-2">
+                        <h3>3.2 Memory & Data Types</h3>
+
+                        <div class="code-block"><code># Data types affect memory usage
+arr_float64 = np.array([1.0, 2.0, 3.0])  # 8 bytes each
+arr_float32 = np.array([1.0, 2.0, 3.0], dtype=np.float32)  # 4 bytes
+
+# Check memory
+print(arr_float64.nbytes)  # Total bytes
+print(arr_float64.dtype)   # Data type
+
+# Optimize memory
+arr_int8 = np.array([1, 2, 3], dtype=np.int8)  # Small integers
+
+# Views vs copies (important!)
+arr = np.arange(10)
+view = arr[2:7]  # No copy, same memory
+copy = arr[2:7].copy()  # New memory
+                        </code></div>
+                    </div>
+
+                </div>
+
+                <div id="resources" class="section">
+                    <h2>📚 Complete Resource Library</h2>
+
+                    <div class="resources-box">
+                        <h3>🌐 Essential Websites</h3>
+
+                        <div class="resource-item">
+                            <span class="resource-type documentation">Documentation</span>
+                            <strong>NumPy Official Documentation</strong>
+                            <a href="https://numpy.org/doc/" target="_blank">https://numpy.org/doc/</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type tutorial">Tutorial</span>
+                            <strong>Real Python: NumPy Array Tutorial</strong>
+                            <a href="https://realpython.com/numpy-array-programming/" target="_blank">https://realpython.com/numpy-array-programming/</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type video">Video</span>
+                            <strong>YouTube: NumPy Complete Tutorial</strong>
+                            <a href="https://www.youtube.com/results?search_query=numpy+complete+tutorial" target="_blank">Search: numpy complete tutorial</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type website">Website</span>
+                            <strong>DataCamp: NumPy Basics</strong>
+                            <a href="https://www.datacamp.com/courses/introduction-to-numpy" target="_blank">https://www.datacamp.com/courses/introduction-to-numpy</a>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="challenge" style="background: linear-gradient(135deg, #ffe5ec 0%, #fff0f3 100%); border: none;">
+                    <h2 style="color: #c44569; border-left-color: #c44569;">🎮 Capstone Project: Scientific Computing</h2>
+                    <p><strong>Build applications using NumPy:</strong></p>
+                    <ul>
+                        <li>Image processing with arrays</li>
+                        <li>Statistical calculations</li>
+                        <li>Numerical simulations</li>
+                    </ul>
+                    <button class="button" onclick="alert('Project Guide: Use broadcasting and vectorization for performance')">Get Started</button>
+                </div>
+
+            </div>
+
+        </div>
+
+        <footer>
+            <p>🔢 Volume 1D: NumPy & Linear Algebra | Interactive Textbook</p>
+            <p>© 2025 | All Rights Reserved</p>
+        </footer>
+    </div>
+</body>
+</html>

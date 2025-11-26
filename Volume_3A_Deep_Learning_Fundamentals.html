@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Volume 3A: Deep Learning Fundamentals - Interactive Textbook</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a7bb9 0%, #00bcd4 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        header {
+            background: linear-gradient(135deg, #1a7bb9 0%, #00bcd4 100%);
+            color: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        header p { font-size: 1.05rem; }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 20px;
+        }
+
+        .sidebar {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .sidebar h3 {
+            color: #1a7bb9;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #1a7bb9;
+            padding-bottom: 8px;
+            font-size: 0.95rem;
+        }
+        .sidebar ul { list-style: none; }
+        .sidebar li { margin: 6px 0; }
+        .sidebar a {
+            color: #1a7bb9;
+            text-decoration: none;
+            padding: 6px 10px;
+            display: block;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .sidebar a:hover {
+            background: #f0f8ff;
+            padding-left: 18px;
+        }
+
+        .main-content {
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .section { margin-bottom: 40px; }
+        .section h2 {
+            color: #1a7bb9;
+            font-size: 2rem;
+            margin-bottom: 16px;
+            border-left: 5px solid #1a7bb9;
+            padding-left: 14px;
+        }
+        .section h3 {
+            color: #00838f;
+            font-size: 1.4rem;
+            margin-top: 22px;
+            margin-bottom: 12px;
+        }
+        .section h4 {
+            color: #006064;
+            font-size: 1.1rem;
+            margin-top: 16px;
+            margin-bottom: 8px;
+        }
+
+        .context-box {
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+            border-left: 5px solid #00bcd4;
+            padding: 18px;
+            margin: 18px 0;
+            border-radius: 6px;
+        }
+        .theory-box {
+            background: #fafafa;
+            border: 2px solid #00acc1;
+            padding: 18px;
+            margin: 18px 0;
+            border-radius: 6px;
+        }
+        .code-block {
+            background: #263238;
+            color: #eceff1;
+            padding: 18px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 18px 0;
+            font-family: "Courier New", monospace;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        .code-block code { white-space: pre; }
+
+        .diagram {
+            background: #f5f5f5;
+            padding: 16px;
+            margin: 18px 0;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            font-family: monospace;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        .quiz {
+            background: #e8f5e9;
+            border-left: 5px solid #4caf50;
+            padding: 18px;
+            margin: 20px 0;
+            border-radius: 6px;
+        }
+        .exercise {
+            background: #fff3e0;
+            border-left: 5px solid #ff9800;
+            padding: 18px;
+            margin: 20px 0;
+            border-radius: 6px;
+        }
+        .challenge {
+            background: #fce4ec;
+            border-left: 5px solid #e91e63;
+            padding: 18px;
+            margin: 20px 0;
+            border-radius: 6px;
+        }
+        .difficulty {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .difficulty.easy { background: #c8e6c9; color: #2e7d32; }
+        .difficulty.medium { background: #ffe0b2; color: #e65100; }
+        .difficulty.hard { background: #ffcdd2; color: #c62828; }
+
+        .button {
+            background: linear-gradient(135deg, #1a7bb9 0%, #00bcd4 100%);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            transition: all 0.2s;
+        }
+        .button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+        }
+
+        .resources-box {
+            background: #e3f2fd;
+            border-left: 5px solid #1e88e5;
+            padding: 18px;
+            margin: 20px 0;
+            border-radius: 6px;
+        }
+        .resource-item {
+            background: #fff;
+            padding: 10px 12px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border-left: 3px solid #1e88e5;
+            font-size: 0.9rem;
+        }
+        .resource-type {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-right: 6px;
+        }
+        .resource-type.video { background: #ffcdd2; color: #b71c1c; }
+        .resource-type.website { background: #bbdefb; color: #0d47a1; }
+        .resource-type.docs { background: #fff9c4; color: #f57f17; }
+        .resource-type.course { background: #c8e6c9; color: #1b5e20; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 18px 0;
+            font-size: 0.9rem;
+            background: #fff;
+        }
+        th, td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+        th {
+            background: linear-gradient(135deg, #1a7bb9 0%, #00bcd4 100%);
+            color: #fff;
+        }
+        tr:hover { background: #f5f5f5; }
+
+        footer {
+            text-align: center;
+            color: #fff;
+            margin-top: 36px;
+            padding: 16px;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 900px) {
+            .content-wrapper { grid-template-columns: 1fr; }
+            .sidebar { position: static; max-height: none; }
+            header h1 { font-size: 1.9rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>📘 Volume 3A: Deep Learning Fundamentals</h1>
+        <p>Neural Networks • CNNs • RNNs • TensorFlow / Keras • Practical Deep Learning Foundations</p>
+    </header>
+
+    <div class="content-wrapper">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <h3>📖 Contents</h3>
+            <ul>
+                <li><a href="#intro">Introduction</a></li>
+
+                <li><strong>Chapter 1 – Neural Network Basics</strong></li>
+                <li><a href="#ch1-overview">1.0 Overview</a></li>
+                <li><a href="#ch1-1">1.1 Intuition & Motivation</a></li>
+                <li><a href="#ch1-2">1.2 Perceptron & Multi-Layer NN</a></li>
+                <li><a href="#ch1-3">1.3 Backpropagation & Gradients</a></li>
+
+                <li><strong>Chapter 2 – Convolutional Neural Networks</strong></li>
+                <li><a href="#ch2">2.0 CNN Overview (stub)</a></li>
+
+                <li><strong>Chapter 3 – Recurrent Neural Networks</strong></li>
+                <li><a href="#ch3">3.0 RNN Overview (stub)</a></li>
+
+                <li><strong>Chapter 4 – TensorFlow / Keras</strong></li>
+                <li><a href="#ch4">4.0 TF / Keras Overview (stub)</a></li>
+
+                <li><a href="#resources">External Resources</a></li>
+                <li><a href="#capstone">Capstone Project</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- INTRO -->
+            <section id="intro" class="section">
+                <h2>Introduction & Learning Objectives</h2>
+                <div class="context-box">
+                    <strong>🎯 By the end of Volume 3A you will be able to:</strong>
+                    <ul>
+                        <li>Explain how neural networks approximate complex functions.</li>
+                        <li>Implement fully connected networks from scratch and with deep learning libraries.</li>
+                        <li>Build and train CNNs for image classification tasks.</li>
+                        <li>Use RNNs for sequence modeling and basic time-series tasks.</li>
+                        <li>Work confidently with TensorFlow / Keras to design, train, and evaluate models.</li>
+                    </ul>
+                </div>
+                <p><strong>Prerequisites:</strong> Solid understanding of Python, NumPy, linear algebra, ML basics (regression, classification), and feature engineering (Volumes 1A–2B).</p>
+            </section>
+
+            <!-- CHAPTER 1 -->
+            <section id="ch1-overview" class="section">
+                <h2>📚 Chapter 1 – Neural Network Basics</h2>
+                <div class="theory-box">
+                    <p><strong>Big idea:</strong> Neural networks are flexible function approximators. 
+                    Given enough data and capacity, they can approximate highly non‑linear relationships between inputs and outputs.</p>
+                    <p>In this chapter you will move from linear models to multilayer networks, understand the role of activation functions, and see how backpropagation trains deep models efficiently.</p>
+                </div>
+            </section>
+
+            <section id="ch1-1" class="section">
+                <h3>1.1 Intuition & Motivation</h3>
+
+                <div class="diagram">
+Input  →  Hidden Representation  →  Output
+ x      h = f(Wx + b)             ŷ = g(Vh + c)
+
+Linear model:
+    ŷ = wᵀx + b
+    (single line / hyperplane)
+
+Neural network:
+    ŷ = g( V · f(Wx + b) + c )
+    (compose many simple transformations)
+
+Key idea:
+    Deep = many layers
+    Each layer learns useful features
+                </div>
+
+                <div class="code-block">
+<code># Simple linear vs. non-linear decision boundary (concept demo)
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LogisticRegression
+from sklearn.neural_network import MLPClassifier
+from sklearn.datasets import make_moons
+
+X, y = make_moons(n_samples=500, noise=0.2, random_state=42)
+
+# Linear model
+log_reg = LogisticRegression()
+log_reg.fit(X, y)
+
+# Simple neural network
+mlp = MLPClassifier(hidden_layer_sizes=(8, 8),
+                    activation="tanh",
+                    max_iter=2000,
+                    random_state=42)
+mlp.fit(X, y)
+
+def plot_decision_boundary(clf, X, y, title):
+    x_min, x_max = X[:, 0].min() - 0.5, X[:, 0].max() + 0.5
+    y_min, y_max = X[:, 1].min() - 0.5, X[:, 1].max() + 0.5
+    xx, yy = np.meshgrid(
+        np.linspace(x_min, x_max, 300),
+        np.linspace(y_min, y_max, 300)
+    )
+    Z = clf.predict(np.c_[xx.ravel(), yy.ravel()]).reshape(xx.shape)
+
+    plt.contourf(xx, yy, Z, alpha=0.3, cmap="coolwarm")
+    plt.scatter(X[:, 0], X[:, 1], c=y, cmap="coolwarm", edgecolor="k", s=20)
+    plt.title(title)
+    plt.show()
+
+plot_decision_boundary(log_reg, X, y, "Logistic Regression (Linear)")
+plot_decision_boundary(mlp, X, y, "Neural Network (Non-linear)")
+</code>
+                </div>
+
+                <div class="quiz">
+                    <h4>🧪 Quick Quiz 1.1</h4>
+                    <p><strong>Q:</strong> Why can a neural network learn a non‑linear decision boundary while a logistic regression model cannot?</p>
+                    <ul>
+                        <li><input type="radio" name="q1_1"> Because neural networks use more training data.</li>
+                        <li><input type="radio" name="q1_1"> Because neural networks have multiple layers and non‑linear activations.</li>
+                        <li><input type="radio" name="q1_1"> Because logistic regression does not use bias terms.</li>
+                    </ul>
+                    <button class="button" onclick="alert('Correct answer: neural networks stack linear layers with non-linear activations, letting them approximate non-linear functions.')">
+                        Show Answer
+                    </button>
+                </div>
+            </section>
+
+            <section id="ch1-2" class="section">
+                <h3>1.2 Perceptron & Multi-Layer Neural Networks</h3>
+
+                <h4>Single Neuron (Perceptron)</h4>
+                <div class="theory-box">
+                    <p>A single neuron computes a weighted sum of inputs, adds a bias, and passes the result through an activation function. 
+                    For binary classification it often uses a step or sigmoid activation.</p>
+                </div>
+
+                <div class="code-block">
+<code># Single neuron forward pass (NumPy)
+import numpy as np
+
+def neuron_forward(x, w, b, activation="relu"):
+    """
+    x: input vector shape (n_features,)
+    w: weight vector shape (n_features,)
+    b: scalar bias
+    """
+    z = np.dot(w, x) + b
+    if activation == "relu":
+        return np.maximum(0, z)
+    elif activation == "sigmoid":
+        return 1 / (1 + np.exp(-z))
+    else:
+        return z  # linear
+
+x = np.array([0.5, -1.2, 3.0])
+w = np.array([0.8, 0.1, -0.5])
+b = 0.2
+
+out = neuron_forward(x, w, b, activation="relu")
+print("Neuron output:", out)
+</code>
+                </div>
+
+                <h4>From Single Layer to Multi-Layer</h4>
+                <div class="diagram">
+Layer shapes example:
+
+Input (3 features)
+    ↓
+Hidden layer (4 neurons)
+    ↓
+Output (1 neuron)
+
+W1: (4 × 3)  -- weights from input to hidden
+b1: (4,)
+W2: (1 × 4)  -- weights from hidden to output
+b2: (1,)
+
+Forward pass:
+    h = f(W1 x + b1)
+    ŷ = g(W2 h + b2)
+                </div>
+
+                <div class="code-block">
+<code># Two-layer fully connected network (forward pass)
+def relu(z):
+    return np.maximum(0, z)
+
+def forward_two_layer(x, W1, b1, W2, b2):
+    h = relu(W1 @ x + b1)    # hidden layer
+    y_hat = W2 @ h + b2      # output (regression)
+    return h, y_hat
+
+# Example shapes
+np.random.seed(42)
+W1 = np.random.randn(4, 3) * 0.1
+b1 = np.zeros(4)
+W2 = np.random.randn(1, 4) * 0.1
+b2 = np.zeros(1)
+
+x = np.array([0.5, -1.2, 3.0])
+h, y_hat = forward_two_layer(x, W1, b1, W2, b2)
+print("Hidden:", h)
+print("Prediction:", y_hat)
+</code>
+                </div>
+
+                <div class="exercise">
+                    <h4>✏️ Exercise 1.2.1 – Add an Activation at the Output</h4>
+                    <span class="difficulty.easy">Easy</span>
+                    <p>Modify the <code>forward_two_layer</code> function to:</p>
+                    <ul>
+                        <li>Use ReLU in the hidden layer.</li>
+                        <li>Use sigmoid at the output (for binary classification).</li>
+                        <li>Return both hidden representation and probability.</li>
+                    </ul>
+                    <button class="button" onclick="alert('Hint: Apply sigmoid to y_hat before returning, and interpret as P(y=1 | x).')">
+                        Show Hint
+                    </button>
+                </div>
+            </section>
+
+            <section id="ch1-3" class="section">
+                <h3>1.3 Backpropagation & Gradient-Based Learning</h3>
+
+                <div class="theory-box">
+                    <p>Backpropagation efficiently computes gradients of the loss with respect to all weights using the chain rule. 
+                    Instead of differentiating each weight manually, the algorithm reuses intermediate derivatives layer by layer.</p>
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Step</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td>Forward pass</td>
+                        <td>Compute outputs and loss for given inputs and current weights.</td>
+                    </tr>
+                    <tr>
+                        <td>Backward pass</td>
+                        <td>Propagate gradients from output back to each layer using chain rule.</td>
+                    </tr>
+                    <tr>
+                        <td>Update</td>
+                        <td>Update weights with gradient descent or a variant (e.g., Adam).</td>
+                    </tr>
+                </table>
+
+                <div class="code-block">
+<code># Simple training loop with PyTorch (logistic regression-like NN)
+import torch
+import torch.nn as nn
+import torch.optim as optim
+
+torch.manual_seed(42)
+
+model = nn.Sequential(
+    nn.Linear(2, 8),
+    nn.ReLU(),
+    nn.Linear(8, 1),
+    nn.Sigmoid()
+)
+
+criterion = nn.BCELoss()
+optimizer = optim.Adam(model.parameters(), lr=0.01)
+
+X_t = torch.tensor(X, dtype=torch.float32)   # from earlier moons example
+y_t = torch.tensor(y.reshape(-1, 1), dtype=torch.float32)
+
+for epoch in range(1, 501):
+    optimizer.zero_grad()
+    y_pred = model(X_t)
+    loss = criterion(y_pred, y_t)
+    loss.backward()          # backprop: compute gradients
+    optimizer.step()         # gradient descent step
+
+    if epoch % 100 == 0:
+        print(f"Epoch {epoch}, Loss = {loss.item():.4f}")
+</code>
+                </div>
+
+                <div class="quiz">
+                    <h4>🧪 Quick Quiz 1.3</h4>
+                    <p><strong>Q:</strong> What does <code>loss.backward()</code> do in the PyTorch training loop?</p>
+                    <ul>
+                        <li><input type="radio" name="q1_3"> Updates the model parameters directly.</li>
+                        <li><input type="radio" name="q1_3"> Computes gradients of the loss w.r.t. all parameters.</li>
+                        <li><input type="radio" name="q1_3"> Shuffles the training data.</li>
+                    </ul>
+                    <button class="button" onclick="alert('Correct: it computes gradients for all parameters using backpropagation. Optimizer.step() then applies those gradients.')">
+                        Show Answer
+                    </button>
+                </div>
+
+                <div class="challenge">
+                    <h4>💡 Challenge 1.3.1 – Implement Manual Gradient Step</h4>
+                    <span class="difficulty.medium">Medium</span>
+                    <p>Using NumPy and the two‑layer network from Section 1.2:</p>
+                    <ul>
+                        <li>Derive gradients for W1, b1, W2, and b2 for mean squared error loss.</li>
+                        <li>Implement one gradient descent update step.</li>
+                        <li>Verify that the loss decreases over iterations.</li>
+                    </ul>
+                    <button class="button" onclick="alert('Tip: Start with a 1D example, then generalize to vectors/matrices. Carefully track each derivative.')">
+                        Show Hint
+                    </button>
+                </div>
+            </section>
+
+            <!-- STUBS FOR LATER CHAPTERS (you can ask me to expand next) -->
+            <section id="ch2" class="section">
+                <h2>📚 Chapter 2 – Convolutional Neural Networks (CNNs)</h2>
+
+                <div class="theory-box">
+                    <p><strong>Big idea:</strong> CNNs exploit the spatial structure of images using local receptive fields and weight sharing, making them far more efficient and accurate than fully connected networks on vision tasks.</p>
+                    <p>You will learn how convolutions, filters, and pooling work, then implement a CNN for image classification using PyTorch / Keras.</p>
+                </div>
+
+                <!-- 2.1 Convolution Operation & Filters -->
+                <section id="ch2-1">
+                    <h3>2.1 Convolution Operation & Filters</h3>
+
+                    <div class="diagram">
+            Input image (H × W × C)
+                ↓ convolve with small filters (e.g., 3×3, 5×5)
+                ↓ feature maps (edges, textures, patterns)
+                ↓ stack multiple conv layers → complex features
+
+            Example:
+                - First layers: detect edges, corners
+                - Deeper layers: detect object parts (eyes, wheels)
+                - Final layers: detect full objects (faces, cars)
+                    </div>
+
+                    <h4>2D Convolution (Concept)</h4>
+                    <div class="code-block">
+            <code># 2D convolution using NumPy (single-channel, no padding, stride=1)
+            import numpy as np
+
+            def conv2d_single_channel(x, k):
+                """
+                x: input image array of shape (H, W)
+                k: kernel/filter array of shape (kh, kw)
+                """
+                H, W = x.shape
+                kh, kw = k.shape
+                out_h = H - kh + 1
+                out_w = W - kw + 1
+                out = np.zeros((out_h, out_w))
+
+                for i in range(out_h):
+                    for j in range(out_w):
+                        region = x[i:i+kh, j:j+kw]
+                        out[i, j] = np.sum(region * k)
+                return out
+
+            # Example: simple edge detector
+            x = np.array([
+                [0, 0, 0, 0, 0],
+                [0, 10, 10, 10, 0],
+                [0, 10, 10, 10, 0],
+                [0, 10, 10, 10, 0],
+                [0, 0, 0, 0, 0]
+            ], dtype=float)
+
+            sobel_x = np.array([
+                [-1, 0, 1],
+                [-2, 0, 2],
+                [-1, 0, 1]
+            ], dtype=float)
+
+            out = conv2d_single_channel(x, sobel_x)
+            print(out)
+            </code>
+                    </div>
+
+                    <div class="quiz">
+                        <h4>🧪 Quick Quiz 2.1</h4>
+                        <p><strong>Q:</strong> Why does weight sharing in CNNs reduce the number of parameters compared to a fully connected layer on images?</p>
+                        <ul>
+                            <li><input type="radio" name="q2_1"> Because CNNs do not use biases.</li>
+                            <li><input type="radio" name="q2_1"> Because the same small filter is applied across all spatial locations.</li>
+                            <li><input type="radio" name="q2_1"> Because CNNs use lower precision weights.</li>
+                        </ul>
+                        <button class="button" onclick="alert('Correct: a small filter is reused over the whole image, so you don’t need separate weights for every pixel connection like in a fully connected layer.')">
+                            Show Answer
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 2.2 Padding, Stride & Pooling -->
+                <section id="ch2-2">
+                    <h3>2.2 Padding, Stride & Pooling</h3>
+
+                    <h4>Output Size Formula (No Dilation)</h4>
+                    <div class="diagram">
+            Given:
+                Input:  H_in × W_in
+                Kernel: K
+                Padding: P
+                Stride:  S
+
+            Output height:
+                H_out = floor((H_in - K + 2P) / S) + 1
+
+            Output width:
+                W_out = floor((W_in - K + 2P) / S) + 1
+                    </div>
+
+                    <div class="code-block">
+            <code># Max pooling example with PyTorch
+            import torch
+            import torch.nn as nn
+
+            x = torch.tensor(
+                [[
+                    [1., 2., 3., 0.],
+                    [4., 5., 6., 1.],
+                    [0., 1., 2., 3.],
+                    [1., 2., 1., 0.]
+                ]]
+            ).unsqueeze(0)  # shape: (N=1, C=1, H=4, W=4)
+
+            pool = nn.MaxPool2d(kernel_size=2, stride=2)
+            y = pool(x)
+
+            print("Input shape:", x.shape)
+            print("Pooled shape:", y.shape)
+            print("Pooled output:\\n", y)
+            </code>
+                    </div>
+
+                    <div class="exercise">
+                        <h4>✏️ Exercise 2.2.1 – Output Size Practice</h4>
+                        <span class="difficulty.easy">Easy</span>
+                        <p>For an input of size 32×32, kernel size 3, stride 1, and padding 1 (a common CNN setting), compute:</p>
+                        <ul>
+                            <li>The output size of the convolution layer.</li>
+                            <li>The output size if you follow it with 2×2 max pooling with stride 2.</li>
+                        </ul>
+                        <button class="button" onclick="alert('Hint: With K=3, S=1, P=1 you preserve spatial size in conv (32→32). Pooling 2×2, S=2 halves each dimension (32→16).')">
+                            Show Hint
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 2.3 Building a CNN in PyTorch -->
+                <section id="ch2-3">
+                    <h3>2.3 Building a CNN Classifier (PyTorch)</h3>
+
+                    <div class="code-block">
+            <code># Simple CNN for CIFAR-10 (structure only)
+            import torch
+            import torch.nn as nn
+            import torch.nn.functional as F
+
+            class SimpleCNN(nn.Module):
+                def __init__(self, num_classes=10):
+                    super().__init__()
+                    # input: (N, 3, 32, 32)
+                    self.conv1 = nn.Conv2d(3, 16, kernel_size=3, padding=1)   # -> (16, 32, 32)
+                    self.pool  = nn.MaxPool2d(2, 2)                           # -> (16, 16, 16)
+                    self.conv2 = nn.Conv2d(16, 32, kernel_size=3, padding=1)  # -> (32, 16, 16)
+                    # after second pool: (32, 8, 8) = 32*8*8 features
+                    self.fc1   = nn.Linear(32 * 8 * 8, 128)
+                    self.fc2   = nn.Linear(128, num_classes)
+
+                def forward(self, x):
+                    x = self.pool(F.relu(self.conv1(x)))  # (N,16,16,16)
+                    x = self.pool(F.relu(self.conv2(x)))  # (N,32,8,8)
+                    x = x.view(x.size(0), -1)             # flatten
+                    x = F.relu(self.fc1(x))
+                    x = self.fc2(x)
+                    return x
+
+            model = SimpleCNN(num_classes=10)
+            print(model)
+            </code>
+                    </div>
+
+                    <div class="code-block">
+            <code># Rough training loop skeleton (no data loading shown)
+            import torch.optim as optim
+
+            criterion = nn.CrossEntropyLoss()
+            optimizer = optim.Adam(model.parameters(), lr=1e-3)
+
+            for epoch in range(1, 11):
+                model.train()
+                running_loss = 0.0
+                for images, labels in train_loader:  # define train_loader separately
+                    images, labels = images.to("cuda"), labels.to("cuda")
+
+                    optimizer.zero_grad()
+                    outputs = model(images)
+                    loss = criterion(outputs, labels)
+                    loss.backward()
+                    optimizer.step()
+
+                    running_loss += loss.item() * images.size(0)
+
+                epoch_loss = running_loss / len(train_loader.dataset)
+                print(f"Epoch {epoch}, Loss: {epoch_loss:.4f}")
+            </code>
+                    </div>
+
+                    <div class="challenge">
+                        <h4>💡 Challenge 2.3.1 – Improve the CNN</h4>
+                        <span class="difficulty.medium">Medium</span>
+                        <p>On CIFAR‑10 or a similar dataset:</p>
+                        <ul>
+                            <li>Add batch normalization after convolution layers.</li>
+                            <li>Use dropout in the fully connected layers.</li>
+                            <li>Experiment with different learning rates and optimizers.</li>
+                            <li>Plot training and validation accuracy curves.</li>
+                        </ul>
+                        <button class="button" onclick="alert('Tip: Start with small changes (e.g., batch norm), track validation accuracy, and change one thing at a time.')">
+                            Show Hint
+                        </button>
+                    </div>
+                </section>
+
+            </section>
+
+
+            <section id="ch3" class="section">
+                <h2>📚 Chapter 3 – Recurrent Neural Networks (RNNs)</h2>
+
+                <div class="theory-box">
+                    <p><strong>Big idea:</strong> RNNs handle sequential data by maintaining a hidden state that carries information from previous time steps. This makes them suitable for text, time series, and any ordered data.</p>
+                    <p>You will learn vanilla RNNs, LSTMs, and GRUs, then build a simple sequence classifier / text generator in PyTorch.</p>
+                </div>
+
+                <!-- 3.1 Vanilla RNN Intuition -->
+                <section id="ch3-1">
+                    <h3>3.1 Vanilla RNN Intuition</h3>
+
+                    <div class="diagram">
+            Sequence x₁, x₂, x₃, ..., x_T
+
+            At each time step t:
+                h_t = f(W_hh h_{t-1} + W_xh x_t + b_h)
+                y_t = g(W_hy h_t + b_y)
+
+            Same weights (W_hh, W_xh, W_hy) reused for all t
+            → captures patterns across time
+                    </div>
+
+                    <div class="code-block">
+            <code># Simple unrolled RNN forward pass (NumPy, no training)
+            import numpy as np
+
+            def rnn_forward(inputs, W_xh, W_hh, W_hy, b_h, b_y):
+                """
+                inputs: list of column vectors x_t, each shape (input_dim, 1)
+                W_xh: (hidden_dim, input_dim)
+                W_hh: (hidden_dim, hidden_dim)
+                W_hy: (output_dim, hidden_dim)
+                h_0: initial hidden state (hidden_dim, 1)
+                """
+                h = np.zeros((W_hh.shape[0], 1))
+                outputs = []
+                for x_t in inputs:
+                    h = np.tanh(W_xh @ x_t + W_hh @ h + b_h)  # hidden state
+                    y_t = W_hy @ h + b_y                      # raw output
+                    outputs.append(y_t)
+                return outputs, h
+
+            np.random.seed(42)
+            input_dim, hidden_dim, output_dim = 3, 4, 2
+            W_xh = np.random.randn(hidden_dim, input_dim) * 0.1
+            W_hh = np.random.randn(hidden_dim, hidden_dim) * 0.1
+            W_hy = np.random.randn(output_dim, hidden_dim) * 0.1
+            b_h = np.zeros((hidden_dim, 1))
+            b_y = np.zeros((output_dim, 1))
+
+            # Toy sequence of 5 time steps
+            inputs = [np.random.randn(input_dim, 1) for _ in range(5)]
+            outputs, h_T = rnn_forward(inputs, W_xh, W_hh, W_hy, b_h, b_y)
+            print("Last hidden state shape:", h_T.shape)
+            </code>
+                    </div>
+
+                    <div class="quiz">
+                        <h4>🧪 Quick Quiz 3.1</h4>
+                        <p><strong>Q:</strong> What makes RNNs different from a standard feed‑forward network?</p>
+                        <ul>
+                            <li><input type="radio" name="q3_1"> They use convolution instead of matrix multiplication.</li>
+                            <li><input type="radio" name="q3_1"> They share parameters across time steps and maintain a hidden state.</li>
+                            <li><input type="radio" name="q3_1"> They do not use any activation functions.</li>
+                        </ul>
+                        <button class="button" onclick="alert('Correct: RNNs reuse the same weights at every time step and keep a hidden state that carries information through the sequence.')">
+                            Show Answer
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 3.2 LSTM & GRU -->
+                <section id="ch3-2">
+                    <h3>3.2 LSTM & GRU – Solving Vanishing Gradients</h3>
+
+                    <div class="theory-box">
+                        <p>Vanilla RNNs struggle with long‑term dependencies due to vanishing / exploding gradients. LSTMs and GRUs introduce gates that control information flow, helping networks remember or forget selectively.</p>
+                    </div>
+
+                    <div class="diagram">
+            LSTM cell (high-level):
+
+                Input: x_t, h_{t-1}, c_{t-1}
+
+                Forget gate:    f_t = σ(W_f [h_{t-1}, x_t] + b_f)
+                Input gate:     i_t = σ(W_i [h_{t-1}, x_t] + b_i)
+                Candidate:      ĝ_t = tanh(W_g [h_{t-1}, x_t] + b_g)
+                Cell state:     c_t = f_t ⊙ c_{t-1} + i_t ⊙ ĝ_t
+                Output gate:    o_t = σ(W_o [h_{t-1}, x_t] + b_o)
+                Hidden state:   h_t = o_t ⊙ tanh(c_t)
+                    </div>
+
+                    <div class="code-block">
+            <code># LSTM for sequence classification in PyTorch (e.g., sentiment on short texts)
+            import torch
+            import torch.nn as nn
+
+            class LSTMSentiment(nn.Module):
+                def __init__(self, vocab_size, embed_dim, hidden_dim, num_classes):
+                    super().__init__()
+                    self.embedding = nn.Embedding(vocab_size, embed_dim)
+                    self.lstm = nn.LSTM(
+                        input_size=embed_dim,
+                        hidden_size=hidden_dim,
+                        num_layers=1,
+                        batch_first=True
+                    )
+                    self.fc = nn.Linear(hidden_dim, num_classes)
+
+                def forward(self, x, lengths=None):
+                    """
+                    x: (batch, seq_len) token indices
+                    """
+                    emb = self.embedding(x)  # (batch, seq_len, embed_dim)
+
+                    # Optionally pack padded sequences here if using variable lengths
+                    output, (h_n, c_n) = self.lstm(emb)
+                    # h_n: (num_layers, batch, hidden_dim) → use last layer
+                    h_last = h_n[-1]  # (batch, hidden_dim)
+
+                    logits = self.fc(h_last)
+                    return logits
+
+            model = LSTMSentiment(vocab_size=10000, embed_dim=128, hidden_dim=256, num_classes=2)
+            print(model)
+            </code>
+                    </div>
+
+                    <div class="exercise">
+                        <h4>✏️ Exercise 3.2.1 – GRU Variant</h4>
+                        <span class="difficulty.medium">Medium</span>
+                        <p>Modify the <code>LSTMSentiment</code> class to use a GRU instead of an LSTM:</p>
+                        <ul>
+                            <li>Replace <code>nn.LSTM</code> with <code>nn.GRU</code>.</li>
+                            <li>Adjust the <code>forward</code> method to handle GRU outputs.</li>
+                            <li>Compare training speed and validation accuracy between LSTM and GRU.</li>
+                        </ul>
+                        <button class="button" onclick="alert('Hint: GRU returns (output, h_n) without c_n; you can use h_n[-1] similarly as the sequence representation.')">
+                            Show Hint
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 3.3 Simple Text Generation Demo -->
+                <section id="ch3-3">
+                    <h3>3.3 Simple Character-Level Text Generation (Demo)</h3>
+
+                    <div class="theory-box">
+                        <p>Character‑level models predict the next character given previous ones. This is a good way to see sequence modeling in action without heavy preprocessing.</p>
+                    </div>
+
+                    <div class="code-block">
+            <code># Minimal character-level RNN skeleton (PyTorch)
+            import torch
+            import torch.nn as nn
+            import torch.nn.functional as F
+
+            class CharRNN(nn.Module):
+                def __init__(self, vocab_size, hidden_dim):
+                    super().__init__()
+                    self.embed = nn.Embedding(vocab_size, hidden_dim)
+                    self.rnn = nn.GRU(hidden_dim, hidden_dim, batch_first=True)
+                    self.fc = nn.Linear(hidden_dim, vocab_size)
+
+                def forward(self, x, h=None):
+                    x = self.embed(x)               # (batch, seq_len, hidden_dim)
+                    out, h = self.rnn(x, h)         # out: (batch, seq_len, hidden_dim)
+                    logits = self.fc(out)           # (batch, seq_len, vocab_size)
+                    return logits, h
+
+            def sample(model, start_token, idx_to_char, char_to_idx, max_len=100):
+                model.eval()
+                input_idx = torch.tensor([[char_to_idx[start_token]]])
+                h = None
+                generated = [start_token]
+                for _ in range(max_len):
+                    logits, h = model(input_idx, h)
+                    probs = F.softmax(logits[:, -1, :], dim=-1)
+                    next_idx = torch.multinomial(probs, num_samples=1)
+                    next_char = idx_to_char[next_idx.item()]
+                    generated.append(next_char)
+                    input_idx = next_idx
+                return "".join(generated)
+            </code>
+                    </div>
+
+                    <div class="challenge">
+                        <h4>💡 Challenge 3.3.1 – Train and Generate</h4>
+                        <span class="difficulty.hard">Hard</span>
+                        <p>Take the <code>CharRNN</code> skeleton and:</p>
+                        <ul>
+                            <li>Build a character vocabulary from a small text corpus (e.g., song lyrics or code snippets you write yourself).</li>
+                            <li>Train the network to predict next characters.</li>
+                            <li>Use the <code>sample</code> function (or your version) to generate new text.</li>
+                            <li>Experiment with different sampling temperatures.</li>
+                        </ul>
+                        <button class="button" onclick="alert('Tip: Start with very small text and overfit first to confirm the model learns patterns, then scale up.')">
+                            Show Hint
+                        </button>
+                    </div>
+                </section>
+
+            </section>
+
+
+            <section id="ch4" class="section">
+                <h2>📚 Chapter 4 – TensorFlow / Keras</h2>
+
+                <div class="theory-box">
+                    <p><strong>Big idea:</strong> Keras (inside TensorFlow) gives you a clean, high‑level API to build, train, evaluate, and deploy deep learning models with just a few lines of code while still allowing low‑level customization when needed.</p>
+                    <p>You will learn how to define models (Sequential and Functional), compile them with losses and metrics, train with <code>fit()</code>, evaluate with <code>evaluate()</code>, and use callbacks and saving utilities for production workflows.</p>
+                </div>
+
+                <!-- 4.1 Sequential Model Basics -->
+                <section id="ch4-1">
+                    <h3>4.1 Sequential Model – Quick Start</h3>
+
+                    <div class="code-block">
+            <code># Basic feed-forward network with Keras (TensorFlow 2.x)
+            import tensorflow as tf
+            from tensorflow.keras import layers, models
+
+            # 1. Define model
+            model = models.Sequential([
+                layers.Input(shape=(784,)),          # flattened 28×28 image
+                layers.Dense(128, activation="relu"),
+                layers.Dense(64, activation="relu"),
+                layers.Dense(10, activation="softmax")
+            ])
+
+            # 2. Compile: choose optimizer, loss, and metrics
+            model.compile(
+                optimizer=tf.keras.optimizers.Adam(learning_rate=1e-3),
+                loss="sparse_categorical_crossentropy",
+                metrics=["accuracy"]
+            )
+
+            # 3. Train (x_train: (N,784), y_train: (N,))
+            history = model.fit(
+                x_train, y_train,
+                validation_split=0.1,
+                epochs=10,
+                batch_size=64
+            )
+
+            # 4. Evaluate on held-out test set
+            test_loss, test_acc = model.evaluate(x_test, y_test, verbose=0)
+            print("Test accuracy:", test_acc)
+
+            # 5. Predict probabilities for new samples
+            probs = model.predict(x_test[:5])
+            preds = probs.argmax(axis=1)
+            print("Predicted classes:", preds)
+            </code>
+                    </div>
+
+                    <div class="exercise">
+                        <h4>✏️ Exercise 4.1.1 – Change the Architecture</h4>
+                        <span class="difficulty easy">Easy</span>
+                        <p>Modify the network above by:</p>
+                        <ul>
+                            <li>Changing the number of units (e.g., 256 → 128 → 64).</li>
+                            <li>Trying different activations (e.g., <code>"relu"</code> vs <code>"tanh"</code>).</li>
+                            <li>Observing how validation accuracy changes.</li>
+                        </ul>
+                        <button class="button" onclick="alert('Hint: Edit the list of Dense layers in models.Sequential and re-run training to compare metrics.')">
+                            Show Hint
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 4.2 Functional API & Multi-Input Models -->
+                <section id="ch4-2">
+                    <h3>4.2 Functional API – More Flexible Models</h3>
+
+                    <div class="theory-box">
+                        <p>The Functional API lets you build models with multiple inputs/outputs or non‑linear topologies (e.g., skip connections, shared layers) while still using Keras conveniences like <code>compile()</code> and <code>fit()</code>.</p>
+                    </div>
+
+                    <div class="code-block">
+            <code># Example: Functional API with a skip connection
+            from tensorflow.keras import layers, Model
+
+            inputs = layers.Input(shape=(32,))
+            x = layers.Dense(64, activation="relu")(inputs)
+            x = layers.Dense(64, activation="relu")(x)
+            skip = layers.Dense(32, activation="relu")(inputs)
+            concat = layers.concatenate([x, skip])
+            outputs = layers.Dense(1, activation="sigmoid")(concat)
+
+            model = Model(inputs=inputs, outputs=outputs)
+            model.compile(
+                optimizer="adam",
+                loss="binary_crossentropy",
+                metrics=["accuracy"]
+            )
+
+            model.summary()
+            </code>
+                    </div>
+                </section>
+
+                <!-- 4.3 Callbacks, Saving, and TensorBoard -->
+                <section id="ch4-3">
+                    <h3>4.3 Callbacks, Checkpoints & TensorBoard</h3>
+
+                    <div class="code-block">
+            <code># Using callbacks for early stopping and model checkpointing
+            from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint, TensorBoard
+            import os
+
+            early_stop = EarlyStopping(
+                monitor="val_loss",
+                patience=3,
+                restore_best_weights=True
+            )
+
+            checkpoint = ModelCheckpoint(
+                filepath="best_model.keras",
+                monitor="val_loss",
+                save_best_only=True
+            )
+
+            log_dir = os.path.join("logs", "fit")
+            tensorboard_cb = TensorBoard(log_dir=log_dir)  # View with: tensorboard --logdir logs/fit
+
+            history = model.fit(
+                x_train, y_train,
+                validation_data=(x_val, y_val),
+                epochs=50,
+                batch_size=64,
+                callbacks=[early_stop, checkpoint, tensorboard_cb]
+            )
+
+            # Load best saved model later
+            best = tf.keras.models.load_model("best_model.keras")
+            </code>
+                    </div>
+
+                    <div class="resources-box">
+                        <h4>📚 Keras / TensorFlow References</h4>
+
+                        <div class="resource-item">
+                            <span class="resource-type docs">DOCS</span>
+                            <strong>Keras: High-level API for TensorFlow</strong><br>
+                            <a href="https://www.tensorflow.org/guide/keras" target="_blank">
+                                https://www.tensorflow.org/guide/keras
+                            </a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type docs">DOCS</span>
+                            <strong>Keras Training & Evaluation with <code>fit()</code></strong><br>
+                            <a href="https://www.tensorflow.org/guide/keras/training_with_built_in_methods" target="_blank">
+                                https://www.tensorflow.org/guide/keras/training_with_built_in_methods
+                            </a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type website">WEBSITE</span>
+                            <strong>Keras Getting Started</strong><br>
+                            <a href="https://keras.io/getting_started/" target="_blank">
+                                https://keras.io/getting_started/
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4.4 Putting It All Together -->
+                <section id="ch4-4">
+                    <h3>4.4 End-to-End Keras Training Pipeline</h3>
+
+                    <div class="code-block">
+            <code># Example pipeline: data → model → training → evaluation → save
+            import tensorflow as tf
+            from tensorflow.keras import layers, models
+
+            # 1. Load data (e.g., MNIST)
+            (x_train, y_train), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
+            x_train = x_train.reshape(-1, 28 * 28).astype("float32") / 255.0
+            x_test  = x_test.reshape(-1, 28 * 28).astype("float32") / 255.0
+
+            # 2. Build model
+            model = models.Sequential([
+                layers.Input(shape=(784,)),
+                layers.Dense(256, activation="relu"),
+                layers.Dropout(0.3),
+                layers.Dense(128, activation="relu"),
+                layers.Dropout(0.3),
+                layers.Dense(10, activation="softmax")
+            ])
+
+            model.compile(
+                optimizer="adam",
+                loss="sparse_categorical_crossentropy",
+                metrics=["accuracy"]
+            )
+
+            # 3. Train with validation split
+            history = model.fit(
+                x_train, y_train,
+                validation_split=0.1,
+                epochs=15,
+                batch_size=128
+            )
+
+            # 4. Evaluate on test set
+            test_loss, test_acc = model.evaluate(x_test, y_test, verbose=0)
+            print(f"Test accuracy: {test_acc:.4f}")
+
+            # 5. Save model
+            model.save("mnist_mlp.keras")
+            </code>
+                    </div>
+
+                    <div class="challenge">
+                        <h4>💡 Challenge 4.4.1 – Replace Dense with CNN + Flatten</h4>
+                        <span class="difficulty medium">Medium</span>
+                        <p>Take the MNIST pipeline above and:</p>
+                        <ul>
+                            <li>Keep the original 28×28 input shape (do not flatten at the start).</li>
+                            <li>Use <code>Conv2D</code> and <code>MaxPooling2D</code> layers before flattening.</li>
+                            <li>Compare test accuracy and training time to the dense‑only version.</li>
+                        </ul>
+                        <button class="button" onclick="alert('Hint: Reshape to (-1,28,28,1), then use Conv2D(filters=32, kernel_size=3, activation=&quot;relu&quot;), followed by MaxPooling2D.')">
+                            Show Hint
+                        </button>
+                    </div>
+                </section>
+
+            </section>
+
+
+
+            <!-- RESOURCES -->
+            <section id="resources" class="section">
+                <h2>📚 External Resources</h2>
+                <div class="resources-box">
+                    <h3>Recommended Deep Learning References</h3>
+
+                    <div class="resource-item">
+                        <span class="resource-type course">COURSE</span>
+                        <strong>DeepLearning.AI – Deep Learning Specialization</strong><br>
+                        <a href="https://www.coursera.org/specializations/deep-learning" target="_blank">
+                            https://www.coursera.org/specializations/deep-learning
+                        </a>
+                    </div>
+
+                    <div class="resource-item">
+                        <span class="resource-type.website">WEBSITE</span>
+                        <strong>PyTorch Official Tutorials</strong><br>
+                        <a href="https://pytorch.org/tutorials/" target="_blank">
+                            https://pytorch.org/tutorials/
+                        </a>
+                    </div>
+
+                    <div class="resource-item">
+                        <span class="resource-type.docs">DOCS</span>
+                        <strong>TensorFlow Keras Guide</strong><br>
+                        <a href="https://www.tensorflow.org/guide/keras" target="_blank">
+                            https://www.tensorflow.org/guide/keras
+                        </a>
+                    </div>
+
+                    <div class="resource-item">
+                        <span class="resource-type.video">VIDEO</span>
+                        <strong>YouTube – 3Blue1Brown Neural Networks Playlist</strong><br>
+                        <a href="https://www.youtube.com/results?search_query=3blue1brown+neural+networks" target="_blank">
+                            Search: 3blue1brown neural networks
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CAPSTONE -->
+            <section id="capstone" class="section">
+                <h2>🎮 Capstone Project – Fully Connected Classifier</h2>
+                <div class="challenge">
+                    <span class="difficulty.hard">Hard</span>
+                    <p><strong>Goal:</strong> Build an end‑to‑end neural network classifier on a real dataset (e.g., MNIST or Fashion‑MNIST):</p>
+                    <ul>
+                        <li>Load and preprocess the dataset.</li>
+                        <li>Design a multi‑layer fully connected network.</li>
+                        <li>Train with a chosen optimizer and monitor training curves.</li>
+                        <li>Evaluate on a held‑out test set and analyze errors.</li>
+                        <li>Document architecture choices and lessons learned.</li>
+                    </ul>
+                    <button class="button" onclick="alert('Start small: one hidden layer, then increase depth/width and compare validation accuracy.')">
+                        Get Started
+                    </button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <footer>
+        <p>📘 Volume 3A: Deep Learning Fundamentals – Interactive Textbook</p>
+        <p>© 2025 | Personal Learning Edition</p>
+    </footer>
+</div>
+
+</body>
+</html>

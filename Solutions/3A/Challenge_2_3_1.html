@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Solution – 3A Challenge 2.3.1: Improve the CNN</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <style>
+    body{
+      font-family:Segoe UI,Tahoma,Arial,sans-serif;
+      background:linear-gradient(135deg,#667eea,#764ba2);
+      color:#333;
+      margin:0;
+    }
+    .wrap{
+      max-width:960px;
+      margin:0 auto;
+      padding:24px;
+    }
+    header{
+      color:#fff;
+      margin:0 0 16px;
+    }
+    header a{
+      color:#fff;
+      text-decoration:none;
+      margin-right:12px;
+    }
+    .card{
+      background:#fff;
+      border-radius:10px;
+      box-shadow:0 6px 18px rgba(0,0,0,.12);
+      padding:16px;
+      margin:0 0 16px;
+    }
+    pre{
+      background:#263238;
+      color:#eceff1;
+      padding:12px;
+      border-radius:8px;
+      overflow:auto;
+      font-size:0.9rem;
+      line-height:1.4;
+    }
+    code{
+      font-family:Consolas,Monaco,monospace;
+    }
+    .muted{
+      color:#666;
+      font-size:.9rem;
+    }
+    .btn{
+      display:inline-block;
+      background:#667eea;
+      color:#fff;
+      padding:8px 12px;
+      border-radius:6px;
+      text-decoration:none;
+      margin-top:8px;
+    }
+    .btn:hover{
+      background:#5565d4;
+    }
+    ul{padding-left:20px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧩 3A – Challenge 2.3.1: Improve the CNN</h1>
+    <p>
+      <a href="../../index.html">🏠 Home</a>
+      <a href="../index.html">🧭 Solution Bank</a>
+      <a href="../../Volume_3A_Deep_Learning_Fundamentals.html">📘 Open Volume 3A</a>
+    </p>
+  </header>
+
+  <section class="card">
+    <h3>Problem</h3>
+    <p>
+      Given a baseline CNN for image classification that is underfitting or overfitting,
+      propose and implement improvements to architecture and training to raise validation
+      accuracy without increasing test error.
+    </p>
+  </section>
+
+  <section class="card">
+    <h3>Example improved CNN (PyTorch)</h3>
+    <pre><code>import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+class ImprovedCNN(nn.Module):
+    def __init__(self, num_classes: int = 10):
+        super().__init__()
+        # Block 1
+        self.conv1 = nn.Conv2d(3, 32, kernel_size=3, padding=1)
+        self.bn1   = nn.BatchNorm2d(32)
+        self.conv2 = nn.Conv2d(32, 32, kernel_size=3, padding=1)
+        self.bn2   = nn.BatchNorm2d(32)
+
+        # Block 2
+        self.conv3 = nn.Conv2d(32, 64, kernel_size=3, padding=1)
+        self.bn3   = nn.BatchNorm2d(64)
+        self.conv4 = nn.Conv2d(64, 64, kernel_size=3, padding=1)
+        self.bn4   = nn.BatchNorm2d(64)
+
+        self.pool  = nn.MaxPool2d(2, 2)
+        self.dropout = nn.Dropout(p=0.5)
+
+        self.fc1 = nn.Linear(64 * 8 * 8, 256)  # for 32x32 inputs
+        self.fc2 = nn.Linear(256, num_classes)
+
+    def forward(self, x):
+        x = self.pool(F.relu(self.bn1(self.conv1(x))))
+        x = self.pool(F.relu(self.bn2(self.conv2(x))))
+        x = self.pool(F.relu(self.bn3(self.conv3(x))))
+        x = F.relu(self.bn4(self.conv4(x)))
+        x = self.pool(x)
+
+        x = x.view(x.size(0), -1)
+        x = self.dropout(F.relu(self.fc1(x)))
+        x = self.fc2(x)
+        return x</code></pre>
+    <p class="muted">
+      Improvements include deeper convolutional blocks with batch normalization,
+      dropout before the final classifier, and pooling to reduce spatial size,
+      which typically stabilizes training and improves generalization. [web:99][web:101][web:103]
+    </p>
+  </section>
+
+  <section class="card">
+    <h3>Training tweaks</h3>
+    <pre><code>import torch.optim as optim
+
+model = ImprovedCNN(num_classes=10).to(device)
+
+optimizer = optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
+scheduler = optim.lr_scheduler.ReduceLROnPlateau(
+    optimizer, mode="max", factor=0.5, patience=3, verbose=True
+)
+
+for epoch in range(1, 31):
+    model.train()
+    for images, labels in train_loader:
+        images, labels = images.to(device), labels.to(device)
+        optimizer.zero_grad()
+        logits = model(images)
+        loss = F.cross_entropy(logits, labels)
+        loss.backward()
+        optimizer.step()
+
+    # simple validation loop (accuracy)
+    model.eval()
+    correct = 0
+    total = 0
+    with torch.no_grad():
+        for images, labels in val_loader:
+            images, labels = images.to(device), labels.to(device)
+            logits = model(images)
+            pred = logits.argmax(dim=1)
+            correct += (pred == labels).sum().item()
+            total += labels.size(0)
+    val_acc = correct / total
+    scheduler.step(val_acc)
+    print(f"Epoch {epoch:02d} | val_acc={val_acc:.4f}")</code></pre>
+    <p class="muted">
+      Using AdamW with weight decay, batch normalization, dropout, and a
+      validation‑based learning‑rate scheduler are standard ways to improve CNN
+      convergence and reduce overfitting. [web:97][web:101][web:107]
+    </p>
+  </section>
+
+  <section class="card">
+    <h3>Key interview talking points</h3>
+    <ul>
+      <li>
+        Add <strong>data augmentation</strong> (random flips, crops, color jitter) to expand
+        the training set and reduce overfitting, especially on small image datasets. [web:100]
+      </li>
+      <li>
+        Use <strong>batch normalization</strong> after convolutions to stabilize activations and
+        allow higher learning rates, which accelerates training. [web:99][web:105]
+      </li>
+      <li>
+        Apply <strong>dropout and weight decay</strong> to regularize fully‑connected layers and
+        prevent the network from memorizing training examples. [web:103][web:107]
+      </li>
+      <li>
+        Monitor train vs validation curves; if training accuracy is high but validation
+        lags, focus on regularization and augmentation; if both are low, increase
+        capacity or improve optimization.
+      </li>
+    </ul>
+    <a class="btn" href="../index.html">← Back to Solution Bank</a>
+  </section>
+</div>
+</body>
+</html>

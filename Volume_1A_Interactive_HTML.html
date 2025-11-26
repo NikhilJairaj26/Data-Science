@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volume 1A: Python Fundamentals - Interactive Textbook</title>
+    <style>
+    .global-top-nav,.global-bottom-nav{
+        background:#fff;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.12);padding:12px;margin:14px 0
+    }
+    .global-top-nav a,.global-bottom-nav a{
+        color:#9c27b0;text-decoration:none;padding:6px 8px;border-radius:6px
+    }
+    .global-top-nav a:hover,.global-bottom-nav a:hover{background:#fce4ec}
+    .nav-row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .nav-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .nav-btn{
+        background:linear-gradient(135deg,#9c27b0,#e91e63);color:#fff;border:none;border-radius:6px;
+        padding:7px 10px;cursor:pointer
+    }
+    .nav-btn[disabled]{opacity:.5;cursor:not-allowed}
+    .vol-list{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+    .vol-list a.active{background:#f3e5f5}
+    select#volJump{padding:6px 8px;border:1px solid #ccc;border-radius:6px}
+    </style>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+        }
+
+        .sidebar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .sidebar h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar li {
+            margin: 10px 0;
+        }
+
+        .sidebar a {
+            color: #667eea;
+            text-decoration: none;
+            padding: 8px 12px;
+            display: block;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .sidebar a:hover {
+            background: #f0f0f0;
+            padding-left: 20px;
+        }
+
+        .main-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+            padding-left: 15px;
+        }
+
+        .section h3 {
+            color: #764ba2;
+            font-size: 1.5em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .context-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .context-box strong {
+            color: #667eea;
+        }
+
+        .theory-box {
+            background: #f5f5f5;
+            border: 2px solid #764ba2;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .code-block code {
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+
+        .keyword { color: #ff79c6; }
+        .string { color: #f1fa8c; }
+        .number { color: #bd93f9; }
+        .comment { color: #6272a4; }
+        .function { color: #50fa7b; }
+
+        .exercise {
+            background: #fff3e0;
+            border-left: 5px solid #ff9800;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .exercise h4 {
+            color: #ff9800;
+            margin-bottom: 10px;
+        }
+
+        .quiz {
+            background: #e8f5e9;
+            border-left: 5px solid #4caf50;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .quiz h4 {
+            color: #4caf50;
+            margin-bottom: 15px;
+        }
+
+        .quiz-question {
+            margin: 15px 0;
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .quiz-option {
+            margin: 10px 0;
+            padding: 10px;
+        }
+
+        .quiz-option input {
+            margin-right: 10px;
+        }
+
+        .challenge {
+            background: #fce4ec;
+            border-left: 5px solid #e91e63;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .challenge h4 {
+            color: #e91e63;
+            margin-bottom: 10px;
+        }
+
+        .difficulty {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .difficulty.easy {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .difficulty.medium {
+            background: #ffe0b2;
+            color: #e65100;
+        }
+
+        .difficulty.hard {
+            background: #ffccbc;
+            color: #d84315;
+        }
+
+        .button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            margin: 10px 5px 10px 0;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 10px;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .checklist {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+
+        .checklist ul {
+            list-style: none;
+        }
+
+        .checklist li {
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 3px;
+        }
+
+        .checklist input {
+            margin-right: 10px;
+        }
+
+        .diagram {
+            background: #f5f5f5;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        .project {
+            background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+            border: 2px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .project h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            background: #f0f0f0;
+            border: 2px solid #ddd;
+            color: #333;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .highlight {
+            background: #fff59d;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            padding: 20px;
+        }
+
+        .success-message {
+            background: #c8e6c9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .error-message {
+            background: #ffcdd2;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .main-content {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<nav class="global-top-nav">
+<div class="nav-row">
+    <div class="nav-actions">
+    <a href="index.html">🏠 Home</a>
+    <a href="Quick_Reference.html">⚡ Quick Reference</a>
+    <a href="Interviews/index.html">🎯 Interviews</a>
+    <a href="Solutions/index.html">🧩 Solutions</a>
+    </div>
+    <div class="nav-actions">
+    <label for="volJump" style="font-size:.9rem;color:#555">Jump to volume:</label>
+    <select id="volJump"></select>
+    <button id="prevVol" type="button" class="nav-btn">⟵ Prev</button>
+    <button id="nextVol" type="button" class="nav-btn">Next ⟶</button>
+    </div>
+</div>
+</nav>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Volume 1A: Python Fundamentals</h1>
+            <p>Interactive Learning Experience | Complete with Theory, Exercises & Projects</p>
+        </header>
+
+        <div class="content-wrapper">
+            <!-- SIDEBAR -->
+            <div class="sidebar">
+                <h3>📖 Sections</h3>
+                <ul>
+                    <li><a href="#chapter1">Chapter 1: Numbers</a></li>
+                    <li><a href="#section1-1">1.1 Integers</a></li>
+                    <li><a href="#section1-2">1.2 Floats</a></li>
+                    <li><a href="#section1-3">1.3 Strings</a></li>
+                    <li><a href="#section1-4">1.4 Booleans</a></li>
+                    <li><a href="#chapter2">Chapter 2: Collections</a></li>
+                    <li><a href="#section2-1">2.1 Lists</a></li>
+                    <li><a href="#section2-2">2.2 Tuples</a></li>
+                    <li><a href="#section2-3">2.3 Sets</a></li>
+                    <li><a href="#section2-4">2.4 Dictionaries</a></li>
+                </ul>
+
+                <h3>📊 Progress</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p id="progressText">0% Complete</p>
+
+                <h3>⚙️ Settings</h3>
+                <button class="button" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+                <button class="button" onclick="resetProgress()">↻ Reset</button>
+            </div>
+
+            <!-- MAIN CONTENT -->
+            <div class="main-content">
+
+                <!-- CHAPTER 1: NUMBERS -->
+                <div class="section" id="chapter1">
+                    <h2>📊 CHAPTER 1: Numbers in Python</h2>
+                    
+                    <div class="context-box">
+                        <strong>🎯 What You'll Learn:</strong>
+                        <ul>
+                            <li>Understand Python's numeric types: integers, floats, and complex numbers</li>
+                            <li>Learn how numbers are stored in memory</li>
+                            <li>Master arithmetic operations and performance considerations</li>
+                            <li>Apply numbers to real-world data science problems</li>
+                        </ul>
+                    </div>
+
+                    <!-- SECTION 1.1: INTEGERS -->
+                    <div id="section1-1" class="section">
+                        <h3>1.1 Integers - Whole Numbers</h3>
+
+                        <div class="theory-box">
+                            <strong>📌 Definition:</strong> Integers are whole numbers without decimal points. Unlike many languages, Python integers have unlimited precision—they never overflow!
+                        </div>
+
+                        <div class="context-box">
+                            <strong>💡 Why This Matters for Data Science:</strong>
+                            <p>When analyzing millions of records, counting never fails. IDs, indices, and categories all use integers safely.</p>
+                        </div>
+
+                        <h4>Memory Model</h4>
+                        <div class="diagram">
+Small integers (-5 to 256): 
+└─ Cached in memory
+└─ Optimized for speed
+
+x = 42
+y = 42
+print(x is y)  # True! Same object
+
+Large integers (257+):
+└─ Created on demand
+└─ Stored dynamically
+
+x = 1000
+y = 1000
+print(x is y)  # False (usually)
+                        </div>
+
+                        <h4>Code Examples</h4>
+                        <div class="code-block">
+<code><span class="comment"># Creating integers (different bases)</span>
+decimal = 42
+binary = 0b101010           <span class="comment"># Binary: 42</span>
+octal = 0o52                <span class="comment"># Octal: 42</span>
+hexadecimal = 0x2A          <span class="comment"># Hexadecimal: 42</span>
+
+<span class="comment"># Arithmetic operations</span>
+a, b = 10, 3
+addition = a + b            <span class="comment"># 13</span>
+floor_division = a // b     <span class="comment"># 3 (integer)</span>
+modulo = a % b              <span class="comment"># 1 (remainder)</span>
+power = a ** b              <span class="comment"># 1000</span>
+
+<span class="comment"># Python's superpower: No overflow!</span>
+<span class="keyword">import</span> math
+huge = math.factorial(100)  <span class="comment"># Works perfectly!</span>
+result = huge * huge        <span class="comment"># Also works!</span>
+                        </code>
+                        </div>
+
+                        <div class="exercise">
+                            <h4>✏️ Exercise 1.1.1: Basic Arithmetic</h4>
+                            <p>Without running code, calculate:</p>
+                            <div class="checklist">
+                                <ul>
+                                    <li><input type="checkbox"> 17 % 5 = ?</li>
+                                    <li><input type="checkbox"> 17 // 5 = ?</li>
+                                    <li><input type="checkbox"> 2 ** 10 = ?</li>
+                                    <li><input type="checkbox"> 10 // 3 = ?</li>
+                                </ul>
+                            </div>
+                            <button class="button" onclick="showAnswer('1.1.1')">Check Answers</button>
+                            <div id="answer-1.1.1" class="success-message">
+                                ✓ Answers: 2, 3, 1024, 3
+                            </div>
+                        </div>
+
+                        <div class="quiz">
+                            <h4>🧪 Quiz 1.1: Integer Operations</h4>
+                            <div class="quiz-question">
+                                <strong>Q1: What is the result of 10 // 3?</strong>
+                                <div class="quiz-option">
+                                    <input type="radio" name="q1" value="a"> A) 3
+                                </div>
+                                <div class="quiz-option">
+                                    <input type="radio" name="q1" value="b"> B) 3.0
+                                </div>
+                                <div class="quiz-option">
+                                    <input type="radio" name="q1" value="c"> C) 3.333...
+                                </div>
+                                <div class="quiz-option">
+                                    <input type="radio" name="q1" value="d"> D) 4
+                                </div>
+                            </div>
+
+                            <div class="quiz-question">
+                                <strong>Q2: Python integers can overflow (wrap around)</strong>
+                                <div class="quiz-option">
+                                    <input type="radio" name="q2" value="true"> A) True
+                                </div>
+                                <div class="quiz-option">
+                                    <input type="radio" name="q2" value="false"> B) False
+                                </div>
+                            </div>
+
+                            <button class="button" onclick="checkQuiz()">Submit Quiz</button>
+                            <div id="quiz-result" class="success-message"></div>
+                        </div>
+
+                        <div class="challenge">
+                            <h4>💡 Challenge 1.1.1: FizzBuzz</h4>
+                            <span class="difficulty easy">⭐⭐☆ Easy | 10 min</span>
+                            <p><strong>Task:</strong> Print numbers 1-100, but:</p>
+                            <ul>
+                                <li>Multiples of 3 → "Fizz"</li>
+                                <li>Multiples of 5 → "Buzz"</li>
+                                <li>Multiples of both → "FizzBuzz"</li>
+                            </ul>
+                            <p><strong>Example:</strong> 1, 2, Fizz, 4, Buzz, Fizz, 7, 8, Fizz, Buzz...</p>
+                            <button class="button" onclick="showChallenge('1.1.1')">Show Solution</button>
+                            <div id="challenge-1.1.1" style="display:none; margin-top: 10px;">
+                                <div class="code-block">
+<code><span class="keyword">for</span> i <span class="keyword">in</span> range(1, 101):
+    <span class="keyword">if</span> i % 15 == 0:
+        print(<span class="string">"FizzBuzz"</span>)
+    <span class="keyword">elif</span> i % 3 == 0:
+        print(<span class="string">"Fizz"</span>)
+    <span class="keyword">elif</span> i % 5 == 0:
+        print(<span class="string">"Buzz"</span>)
+    <span class="keyword">else</span>:
+        print(i)
+                                </code>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="challenge">
+                            <h4>💡 Challenge 1.1.2: Prime Checker</h4>
+                            <span class="difficulty medium">⭐⭐⭐ Medium | 15 min</span>
+                            <p><strong>Task:</strong> Write a function to check if a number is prime</p>
+                            <ul>
+                                <li>is_prime(17) → True</li>
+                                <li>is_prime(20) → False</li>
+                                <li>is_prime(2) → True</li>
+                            </ul>
+                            <button class="button" onclick="showChallenge('1.1.2')">Show Solution</button>
+                            <div id="challenge-1.1.2" style="display:none; margin-top: 10px;">
+                                <div class="code-block">
+<code><span class="keyword">def</span> <span class="function">is_prime</span>(n):
+    <span class="keyword">if</span> n < 2:
+        <span class="keyword">return</span> <span class="keyword">False</span>
+    <span class="keyword">if</span> n == 2:
+        <span class="keyword">return</span> <span class="keyword">True</span>
+    <span class="keyword">if</span> n % 2 == 0:
+        <span class="keyword">return</span> <span class="keyword">False</span>
+    
+    <span class="keyword">for</span> i <span class="keyword">in</span> range(3, <span class="function">int</span>(n**0.5) + 1, 2):
+        <span class="keyword">if</span> n % i == 0:
+            <span class="keyword">return</span> <span class="keyword">False</span>
+    <span class="keyword">return</span> <span class="keyword">True</span>
+                                </code>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="project">
+                            <h4>🎮 Mini Project 1.1: Number Properties Analyzer</h4>
+                            <span class="difficulty hard">⭐⭐⭐⭐ Hard | 1 hour</span>
+                            <p><strong>Create a program that analyzes a number:</strong></p>
+                            <ul>
+                                <li>Check if prime</li>
+                                <li>Check if perfect square</li>
+                                <li>Check if palindrome</li>
+                                <li>Convert to binary/hex/octal</li>
+                                <li>Calculate factorial</li>
+                                <li>Find GCD with another number</li>
+                            </ul>
+                            <button class="button" onclick="showHelp('project-1.1')">Get Project Guide</button>
+                        </div>
+
+                    </div>
+
+                    <!-- SECTION 1.2: FLOATS -->
+                    <div id="section1-2" class="section">
+                        <h3>1.2 Floats - Decimal Numbers</h3>
+
+                        <div class="theory-box">
+                            <strong>📌 Definition:</strong> Floats represent decimal numbers using IEEE 754 standard (64-bit double precision). Important: They're approximate, not exact!
+                        </div>
+
+                        <div class="context-box">
+                            <strong>⚠️ Critical Issue:</strong>
+                            <p>0.1 + 0.2 = 0.30000000000000004 (NOT 0.3!)</p>
+                            <p>This is why financial calculations need special handling.</p>
+                        </div>
+
+                        <div class="diagram">
+IEEE 754 Structure:
+┌──────────────────────────────────┐
+│ Sign │ Exponent │ Mantissa      │
+│ (1)  │  (11)    │   (52)        │
+└──────────────────────────────────┘
+
+Example: 3.14
+= 0.314 × 10¹
+= Sign: +, Exponent: 1, Mantissa: 0.314
+
+Limitations:
+└─ ~15-17 significant digits
+└─ Can't represent 0.1 exactly
+└─ Rounding errors accumulate
+                        </div>
+
+                        <div class="code-block">
+<code><span class="comment"># The floating-point problem</span>
+result = 0.1 + 0.2
+print(result)           <span class="comment"># 0.30000000000000004</span>
+print(result == 0.3)    <span class="comment"># False!</span>
+
+<span class="comment"># Solution 1: Use tolerance</span>
+epsilon = 1e-9
+<span class="keyword">if</span> abs(result - 0.3) < epsilon:
+    print(<span class="string">"Equal (within tolerance)"</span>)
+
+<span class="comment"># Solution 2: Use Decimal for money</span>
+<span class="keyword">from</span> decimal <span class="keyword">import</span> Decimal
+price = Decimal(<span class="string">'0.10'</span>) + Decimal(<span class="string">'0.20'</span>)
+print(price)            <span class="comment"># 0.30 (exact!)</span>
+                        </code>
+                        </div>
+
+                        <div class="exercise">
+                            <h4>✏️ Exercise 1.2.1: Float Precision</h4>
+                            <p>Try these in Python and explain the results:</p>
+                            <div class="checklist">
+                                <ul>
+                                    <li><input type="checkbox"> print(0.1 + 0.2)</li>
+                                    <li><input type="checkbox"> print(1.0 / 3)</li>
+                                    <li><input type="checkbox"> print(2.0 ** 53)</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="quiz">
+                            <h4>🧪 Quiz 1.2: Floats</h4>
+                            <div class="quiz-question">
+                                <strong>Q1: What does 0.1 + 0.2 equal in Python?</strong>
+                                <div class="quiz-option">
+                                    <input type="radio" name="q3" value="a"> A) 0.3
+                                </div>
+                                <div class="quiz-option">
+                                    <input type="radio" name="q3" value="b"> B) 0.30000000000000004
+                                </div>
+                                <div class="quiz-option">
+                                    <input type="radio" name="q3" value="c"> C) 0.3000001
+                                </div>
+                            </div>
+
+                            <button class="button" onclick="checkQuiz2()">Submit</button>
+                            <div id="quiz-result-2" class="success-message"></div>
+                        </div>
+
+                    </div>
+
+                    <!-- SECTION 1.3: STRINGS -->
+                    <div id="section1-3" class="section">
+                        <h3>1.3 Strings - Text Data</h3>
+
+                        <div class="theory-box">
+                            <strong>📌 Definition:</strong> Strings are immutable sequences of Unicode characters. They support 2+ billion characters worldwide!
+                        </div>
+
+                        <div class="code-block">
+<code><span class="comment"># String creation</span>
+text1 = <span class="string">"Hello"</span>           <span class="comment"># Double quotes</span>
+text2 = <span class="string">'World'</span>           <span class="comment"># Single quotes</span>
+text3 = <span class="string">"""Multi
+line"""</span>            <span class="comment"># Triple quotes</span>
+
+<span class="comment"># Unicode support (Python's superpower!)</span>
+emoji = <span class="string">"🚀 Python 🐍"</span>
+chinese = <span class="string">"你好"</span>
+arabic = <span class="string">"مرحبا"</span>
+
+<span class="comment"># String operations</span>
+greeting = <span class="string">"Hello"</span>
+name = <span class="string">"Alice"</span>
+message = greeting + <span class="string">" "</span> + name  <span class="comment"># Concatenation</span>
+
+repeated = <span class="string">"Ha"</span> * 3           <span class="comment"># HaHaHa</span>
+
+<span class="comment"># String methods</span>
+text = <span class="string">"  Python  "</span>
+text.strip()                <span class="comment"># "Python"</span>
+text.upper()                <span class="comment"># "  PYTHON  "</span>
+text.replace(<span class="string">"Python"</span>, <span class="string">"Java"</span>)  <span class="comment"># "  Java  "</span>
+
+<span class="comment"># String formatting</span>
+name, age = <span class="string">"Bob"</span>, 25
+message = <span class="function">f</span><span class="string">"{name} is {age} years old"</span>
+                        </code>
+                        </div>
+
+                    </div>
+
+                    <!-- SECTION 1.4: BOOLEANS -->
+                    <div id="section1-4" class="section">
+                        <h3>1.4 Booleans - Truth Values</h3>
+
+                        <div class="theory-box">
+                            <strong>📌 Definition:</strong> Booleans represent True or False. They're essential for conditional logic and filtering data.
+                        </div>
+
+                        <div class="code-block">
+<code><span class="comment"># Boolean basics</span>
+is_valid = <span class="keyword">True</span>
+is_empty = <span class="keyword">False</span>
+
+<span class="comment"># Boolean logic</span>
+a = <span class="keyword">True</span>
+b = <span class="keyword">False</span>
+
+result = a <span class="keyword">and</span> b      <span class="comment"># False</span>
+result = a <span class="keyword">or</span> b       <span class="comment"># True</span>
+result = <span class="keyword">not</span> a      <span class="comment"># False</span>
+
+<span class="comment"># Truthy vs Falsy</span>
+falsy_values = [0, 0.0, <span class="string">""</span>, [], {}, <span class="keyword">None</span>, <span class="keyword">False</span>]
+truthy_values = [1, 42, <span class="string">"text"</span>, [1], {<span class="string">'a'</span>: 1}, <span class="keyword">True</span>]
+
+<span class="comment"># Useful in data science</span>
+<span class="keyword">if</span> data:  <span class="comment"># True if data is not empty</span>
+    process(data)
+                        </code>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- CHAPTER 2: COLLECTIONS -->
+                <div class="section" id="chapter2">
+                    <h2>📦 CHAPTER 2: Collections</h2>
+
+                    <!-- SECTION 2.1: LISTS -->
+                    <div id="section2-1" class="section">
+                        <h3>2.1 Lists - Ordered, Mutable Collections</h3>
+
+                        <div class="theory-box">
+                            <strong>📌 Definition:</strong> Lists are ordered collections that can be modified. They're the most flexible data structure in Python!
+                        </div>
+
+                        <div class="code-block">
+<code><span class="comment"># Creating lists</span>
+numbers = [1, 2, 3, 4, 5]
+mixed = [1, <span class="string">"two"</span>, 3.0, <span class="keyword">True</span>]
+empty = []
+
+<span class="comment"># Accessing elements</span>
+first = numbers[0]          <span class="comment"># 1</span>
+last = numbers[-1]          <span class="comment"># 5</span>
+middle = numbers[1:4]       <span class="comment"># [2, 3, 4]</span>
+
+<span class="comment"># Modifying lists</span>
+numbers.append(6)           <span class="comment"># Add to end</span>
+numbers.insert(0, 0)        <span class="comment"># Insert at position</span>
+numbers.remove(3)           <span class="comment"># Remove by value</span>
+popped = numbers.pop()      <span class="comment"># Remove and return last</span>
+
+<span class="comment"># List comprehension (powerful!)</span>
+squares = [x**2 <span class="keyword">for</span> x <span class="keyword">in</span> range(1, 6)]  <span class="comment"># [1, 4, 9, 16, 25]</span>
+evens = [x <span class="keyword">for</span> x <span class="keyword">in</span> range(10) <span class="keyword">if</span> x % 2 == 0]  <span class="comment"># [0, 2, 4, 6, 8]</span>
+                        </code>
+                        </div>
+
+                    </div>
+
+                    <!-- SECTION 2.2: TUPLES -->
+                    <div id="section2-2" class="section">
+                        <h3>2.2 Tuples - Immutable Sequences</h3>
+
+                        <div class="theory-box">
+                            <strong>📌 Definition:</strong> Tuples are immutable (can't be changed). They're hashable, so they can be dictionary keys!
+                        </div>
+
+                        <div class="code-block">
+<code><span class="comment"># Creating tuples</span>
+coordinates = (10, 20)
+single = (42,)              <span class="comment"># Note the comma!</span>
+empty = ()
+
+<span class="comment"># Tuple unpacking</span>
+x, y = coordinates          <span class="comment"># x=10, y=20</span>
+a, (b, c) = (1, (2, 3))    <span class="comment"># Nested unpacking</span>
+
+<span class="comment"># Tuples as dictionary keys (lists can't!)</span>
+locations = {
+    (40.7128, -74.0060): <span class="string">"New York"</span>,
+    (51.5074, -0.1278): <span class="string">"London"</span>
+}
+                        </code>
+                        </div>
+
+                    </div>
+
+                    <!-- SECTION 2.3: SETS -->
+                    <div id="section2-3" class="section">
+                        <h3>2.3 Sets - Unique Elements</h3>
+
+                        <div class="code-block">
+<code><span class="comment"># Creating sets</span>
+colors = {<span class="string">"red"</span>, <span class="string">"green"</span>, <span class="string">"blue"</span>}
+numbers_set = {1, 2, 2, 3, 3}  <span class="comment"># {1, 2, 3} - duplicates removed!</span>
+
+<span class="comment"># Set operations</span>
+a = {1, 2, 3}
+b = {3, 4, 5}
+
+union = a | b               <span class="comment"># {1, 2, 3, 4, 5}</span>
+intersection = a & b        <span class="comment"># {3}</span>
+difference = a - b          <span class="comment"># {1, 2}</span>
+
+<span class="comment"># Remove duplicates from list</span>
+data = [1, 2, 2, 3, 3, 3]
+unique = set(data)          <span class="comment"># {1, 2, 3}</span>
+back_to_list = list(unique) <span class="comment"># [1, 2, 3]</span>
+                        </code>
+                        </div>
+
+                    </div>
+
+                    <!-- SECTION 2.4: DICTIONARIES -->
+                    <div id="section2-4" class="section">
+                        <h3>2.4 Dictionaries - Key-Value Pairs</h3>
+
+                        <div class="code-block">
+<code><span class="comment"># Creating dictionaries</span>
+person = {
+    <span class="string">"name"</span>: <span class="string">"Alice"</span>,
+    <span class="string">"age"</span>: 25,
+    <span class="string">"skills"</span>: [<span class="string">"Python"</span>, <span class="string">"SQL"</span>]
+}
+
+<span class="comment"># Accessing values</span>
+name = person[<span class="string">"name"</span>]          <span class="comment"># "Alice"</span>
+age = person.get(<span class="string">"age"</span>)       <span class="comment"># 25</span>
+phone = person.get(<span class="string">"phone"</span>, <span class="string">"N/A"</span>)  <span class="comment"># "N/A" (default)</span>
+
+<span class="comment"># Modifying dictionaries</span>
+person[<span class="string">"age"</span>] = 26          <span class="comment"># Update</span>
+person[<span class="string">"city"</span>] = <span class="string">"NYC"</span>     <span class="comment"># Add new key</span>
+<span class="keyword">del</span> person[<span class="string">"skills"</span>]    <span class="comment"># Delete key</span>
+
+<span class="comment"># Dictionary comprehension</span>
+squares_dict = {x: x**2 <span class="keyword">for</span> x <span class="keyword">in</span> range(1, 6)}
+<span class="comment"># {1: 1, 2: 4, 3: 9, 4: 16, 5: 25}</span>
+                        </code>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- FINAL PROJECT -->
+                <div class="project">
+                    <h2>🎮 CAPSTONE PROJECT: Data Type Master</h2>
+                    <p><strong>Build a comprehensive program demonstrating mastery of all data types:</strong></p>
+                    <ul>
+                        <li>✓ Create different numeric types and perform operations</li>
+                        <li>✓ Process strings (clean, transform, analyze)</li>
+                        <li>✓ Manage lists, tuples, sets, and dictionaries</li>
+                        <li>✓ Convert between data types</li>
+                        <li>✓ Handle edge cases and errors</li>
+                        <li>✓ Create useful data transformations</li>
+                    </ul>
+                    <button class="button" onclick="alert('Capstone project guide coming soon!')">View Guide</button>
+                </div>
+
+                <!-- PROGRESS SUMMARY -->
+                <div class="section">
+                    <h2>📊 Learning Summary</h2>
+                    <div class="checklist">
+                        <h3>Completed Topics</h3>
+                        <ul>
+                            <li><input type="checkbox" checked> Integers and arithmetic</li>
+                            <li><input type="checkbox" checked> Floats and precision</li>
+                            <li><input type="checkbox" checked> Strings and formatting</li>
+                            <li><input type="checkbox" checked> Booleans and logic</li>
+                            <li><input type="checkbox" checked> Lists and comprehensions</li>
+                            <li><input type="checkbox" checked> Tuples and unpacking</li>
+                            <li><input type="checkbox" checked> Sets and operations</li>
+                            <li><input type="checkbox" checked> Dictionaries and key-value pairs</li>
+                        </ul>
+                    </div>
+
+                    <h3>Next Steps</h3>
+                    <div class="context-box">
+                        <p>You've mastered Python's fundamental data types! Next, you'll learn:</p>
+                        <ul>
+                            <li>🔄 <strong>Control Flow:</strong> if/else, loops, exception handling</li>
+                            <li>🔧 <strong>Functions:</strong> Parameters, returns, decorators</li>
+                            <li>🏗️ <strong>OOP:</strong> Classes, inheritance, polymorphism</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+        <nav class="global-bottom-nav">
+        <div class="nav-row">
+            <div>
+            <strong>Volumes</strong>
+            <div id="volList" class="vol-list"></div>
+            </div>
+            <div class="nav-actions">
+            <button id="prevVolBottom" type="button" class="nav-btn">⟵ Prev</button>
+            <button id="nextVolBottom" type="button" class="nav-btn">Next ⟶</button>
+            </div>
+        </div>
+        </nav>
+        <footer>
+            <p>📚 Volume 1A: Python Fundamentals | Interactive Textbook</p>
+            <p>Created for aspiring Data Scientists & AI Engineers</p>
+            <p>© 2025 | All Rights Reserved</p>
+        </footer>
+    </div>
+
+    <script>
+        // Quiz checking
+        function checkQuiz() {
+            const answer = document.querySelector('input[name="q1"]:checked')?.value;
+            const result = document.getElementById('quiz-result');
+            
+            if (answer === 'a') {
+                result.textContent = '✓ Correct! // is floor division.';
+                result.style.display = 'block';
+            } else if (answer) {
+                result.textContent = '✗ Incorrect. // returns the integer part (3).';
+                result.style.background = '#ffcdd2';
+                result.style.display = 'block';
+            }
+        }
+
+        function checkQuiz2() {
+            const answer = document.querySelector('input[name="q3"]:checked')?.value;
+            const result = document.getElementById('quiz-result-2');
+            
+            if (answer === 'b') {
+                result.textContent = '✓ Correct! This is the floating-point precision issue.';
+                result.style.display = 'block';
+            } else if (answer) {
+                result.textContent = '✗ Incorrect. Due to IEEE 754, it equals 0.30000000000000004';
+                result.style.background = '#ffcdd2';
+                result.style.display = 'block';
+            }
+        }
+
+        // Show/Hide answers and solutions
+        function showAnswer(id) {
+            const element = document.getElementById(`answer-${id}`);
+            element.style.display = element.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function showChallenge(id) {
+            const element = document.getElementById(`challenge-${id}`);
+            element.style.display = element.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Dark mode toggle
+        function toggleDarkMode() {
+            document.body.style.background = document.body.style.background === 'rgb(51, 51, 51)' 
+                ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' 
+                : '#333';
+            document.body.style.color = document.body.style.color === 'rgb(51, 51, 51)' 
+                ? '#f0f0f0' 
+                : '#333';
+        }
+
+        // Progress tracking
+        function updateProgress() {
+            const total = document.querySelectorAll('input[type="checkbox"]').length;
+            const checked = document.querySelectorAll('input[type="checkbox"]:checked').length;
+            const percentage = Math.round((checked / total) * 100);
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = percentage + '% Complete';
+        }
+
+        document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+            checkbox.addEventListener('change', updateProgress);
+        });
+
+        // Show help
+        function showHelp(projectId) {
+            alert('Project guide:\n\n1. Plan your functions\n2. Implement each feature\n3. Test with examples\n4. Handle edge cases\n5. Clean up your code');
+        }
+
+        // Initialize
+        updateProgress();
+    </script>
+    <script>
+    // Map volume id → filename (adjust if filenames change)
+    const VOLUMES = [
+        { id:"1A", title:"Python Fundamentals", href:"Volume_1A_Interactive_HTML.html" },
+        { id:"1B", title:"SQL & Databases", href:"Volume_1B_SQL_Interactive.html" },
+        { id:"1C", title:"Pandas Data Manipulation", href:"Volume_1C_Pandas_Interactive.html" },
+        { id:"1D", title:"NumPy & Linear Algebra", href:"Volume_1D_NumPy_Interactive.html" },
+        { id:"1E", title:"MongoDB & NoSQL", href:"Volume_1E_MongoDB_Interactive.html" },
+        { id:"1F", title:"Feature Engineering", href:"Volume_1F_FeatureEng_Interactive.html" },
+        { id:"2A", title:"ML: Regression & Classification", href:"Volume_2A_ML_Regression_Classification.html" },
+        { id:"2B", title:"Advanced ML Algorithms", href:"Volume_2B_AdvancedML_Algorithms.html" },
+        { id:"3A", title:"Deep Learning Fundamentals", href:"Volume_3A_Deep_Learning_Fundamentals.html" },
+        { id:"3B", title:"Advanced Deep Learning", href:"Volume_3B_Advanced_Deep_Learning.html" }
+    ];
+
+    function currentVolIndex() {
+        const fname = location.pathname.split(/[/\\]/).pop();
+        return VOLUMES.findIndex(v => v.href === fname);
+    }
+
+    function initTopJump() {
+        const sel = document.getElementById("volJump");
+        if (!sel) return;
+        sel.innerHTML = "";
+        VOLUMES.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v.href;
+        opt.textContent = `${v.id} — ${v.title}`;
+        sel.appendChild(opt);
+        });
+        const i = currentVolIndex();
+        if (i >= 0) sel.value = VOLUMES[i].href;
+        sel.onchange = () => { location.href = sel.value; };
+
+        const prev = document.getElementById("prevVol");
+        const next = document.getElementById("nextVol");
+        if (i <= 0) prev.disabled = true;
+        if (i < 0 || i >= VOLUMES.length - 1) next.disabled = true;
+        prev.onclick = () => { if (i > 0) location.href = VOLUMES[i-1].href; };
+        next.onclick = () => { if (i >= 0 && i < VOLUMES.length-1) location.href = VOLUMES[i+1].href; };
+    }
+
+    function initBottomNav() {
+        const list = document.getElementById("volList");
+        if (!list) return;
+        const i = currentVolIndex();
+        list.innerHTML = "";
+        VOLUMES.forEach((v, idx) => {
+        const a = document.createElement("a");
+        a.href = v.href;
+        a.textContent = v.id;
+        if (idx === i) a.classList.add("active");
+        list.appendChild(a);
+        });
+
+        const prevB = document.getElementById("prevVolBottom");
+        const nextB = document.getElementById("nextVolBottom");
+        if (i <= 0) prevB.disabled = true;
+        if (i < 0 || i >= VOLUMES.length - 1) nextB.disabled = true;
+        prevB.onclick = () => { if (i > 0) location.href = VOLUMES[i-1].href; };
+        nextB.onclick = () => { if (i >= 0 && i < VOLUMES.length-1) location.href = VOLUMES[i+1].href; };
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        initTopJump();
+        initBottomNav();
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Solution Bank – AI Engineer System</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <style>
+    body{
+      font-family:Segoe UI,Tahoma,Arial,sans-serif;
+      background:linear-gradient(135deg,#667eea,#764ba2);
+      color:#212121;
+      margin:0;
+      font-size:16px;
+      line-height:1.5;
+    }
+    .wrap{max-width:1200px;margin:0 auto;padding:24px}
+    header{color:#ffffff;margin:0 0 16px}
+    header h1{margin:0 0 6px}
+    header p{margin:0}
+    .card{
+      background:#ffffff;
+      border-radius:10px;
+      box-shadow:0 6px 18px rgba(0,0,0,.12);
+      padding:16px;
+      margin:0 0 16px;
+      color:#212121;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+    }
+    .vol{
+      padding:10px;
+      border-radius:8px;
+      border:1px solid #e0e0e0;
+      background:#fafafa;
+    }
+    .vol h3{
+      margin:4px 0 10px;
+      color:#1a237e;
+      font-weight:600;
+    }
+    .vol a{
+      display:block;
+      text-decoration:none;
+      color:#0d47a1;
+      padding:8px;
+      border-radius:6px;
+      margin-bottom:4px;
+      background:#ffffff;
+      border:1px solid #e3f2fd;
+      font-weight:500;
+    }
+    .vol a:hover{
+      background:#e3f2fd;
+      border-color:#bbdefb;
+    }
+    .topbar{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin:8px 0;
+    }
+    .topbar a{
+      color:#4a148c;
+      text-decoration:none;
+      padding:6px 10px;
+      background:#fce4ec;
+      border-radius:6px;
+      font-weight:500;
+    }
+    .topbar a:hover{
+      background:#f8bbd0;
+    }
+    .filter-row{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+      margin-top:8px;
+    }
+    input[type="search"]{
+      flex:1 1 220px;
+      padding:10px;
+      border:1px solid #b0bec5;
+      border-radius:6px;
+      font-size:0.95rem;
+      color:#212121;
+      background:#ffffff;
+    }
+    input[type="search"]::placeholder{
+      color:#9e9e9e;
+    }
+    .btn{
+      padding:9px 12px;
+      border-radius:6px;
+      border:1px solid #9c27b0;
+      background:#ffffff;
+      color:#9c27b0;
+      cursor:pointer;
+      font-weight:500;
+    }
+    .btn:hover{
+      background:#fce4ec;
+    }
+    .muted{
+      color:#555555;
+      font-size:.9rem;
+    }
+    .count{
+      color:#424242;
+      font-size:.9rem;
+      margin:4px 0 0;
+    }
+    mark{
+      background:#fff59d;
+      padding:0 2px;
+      border-radius:2px;
+    }
+    @media (max-width:900px){
+      .grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧩 Solution Bank</h1>
+    <p>Written solutions, runnable snippets, and video walkthroughs for challenges.</p>
+    <div class="topbar">
+      <a href="../index.html">🏠 Home</a>
+      <a href="../Quick_Reference.html">⚡ Quick Reference</a>
+      <a href="../Interviews/index.html">🎯 Interview Bank</a>
+      <a href="../End_Page.html">📎 References & Conclusion</a>
+    </div>
+  </header>
+
+  <section class="card">
+    <h3>🔎 Filter solutions</h3>
+    <div class="filter-row">
+      <input id="filter" type="search"
+             placeholder="Search by volume, topic, or challenge id…">
+      <button id="clearFilter" class="btn">Clear</button>
+    </div>
+    <p class="muted">Tip: Try “2A regression”, “3A CNN”, or “GAN stability”.</p>
+    <p id="stats" class="count"></p>
+  </section>
+
+  <section class="grid" id="list">
+    <div class="vol" data-tags="1A python basics syntax">
+      <h3>1A – Python Fundamentals</h3>
+      <a href="1A/Challenge_1_4_2.html" data-tags="comprehension map list python">
+        Challenge 1.4.2 – Comprehension vs map()
+      </a>
+    </div>
+
+    <div class="vol" data-tags="2A ml regression classification metrics">
+      <h3>2A – ML: Regression & Classification</h3>
+      <a href="2A/Challenge_2_3_1.html" data-tags="regression comparison video">
+        Challenge 2.3.1 – Regression Comparison (video)
+      </a>
+    </div>
+
+    <div class="vol" data-tags="2B advanced ml ensembles boosting tuning">
+      <h3>2B – Advanced ML Algorithms</h3>
+      <a href="2B/Challenge_1_2_1.html" data-tags="boosting comparison xgboost lightgbm">
+        Challenge 1.2.1 – Boosting Comparison
+      </a>
+    </div>
+
+    <div class="vol" data-tags="3A deep learning cnn rnn">
+      <h3>3A – Deep Learning Fundamentals</h3>
+      <a href="3A/Challenge_2_3_1.html" data-tags="cnn image classification improvement">
+        Challenge 2.3.1 – Improve the CNN
+      </a>
+    </div>
+
+    <div class="vol" data-tags="3B transformers gan vae training stability">
+      <h3>3B – Advanced Deep Learning</h3>
+      <a href="3B/Challenge_4_2_1.html" data-tags="gan stability tricks training">
+        Challenge 4.2.1 – GAN Stability Tweaks
+      </a>
+    </div>
+  </section>
+
+  <section class="card">
+    <p class="muted">
+      Video embeds use YouTube player parameters for autoplay, controls, captions, and start times;
+      note that browsers may require muted playback for autoplay to work.
+    </p>
+  </section>
+</div>
+
+<script>
+  const filterInput = document.getElementById('filter');
+  const clearBtn = document.getElementById('clearFilter');
+  const listEl = document.getElementById('list');
+  const volCards = Array.from(listEl.getElementsByClassName('vol'));
+  const statsEl = document.getElementById('stats');
+
+  const originalHTML = new Map();
+  volCards.forEach(vol => {
+    originalHTML.set(vol, vol.innerHTML);
+  });
+
+  function updateStats(){
+    let visibleVolumes = 0;
+    let visibleChallenges = 0;
+    volCards.forEach(vol => {
+      if (vol.style.display === 'none') return;
+      visibleVolumes++;
+      const links = vol.querySelectorAll('a');
+      links.forEach(a => {
+        if (a.style.display !== 'none') visibleChallenges++;
+      });
+    });
+    statsEl.textContent =
+      visibleVolumes + ' volumes, ' + visibleChallenges + ' visible challenges';
+  }
+
+  function clearHighlights(vol){
+    vol.innerHTML = originalHTML.get(vol);
+  }
+
+  function highlightMatches(text, query){
+    if (!query) return text;
+    const q = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(q, 'gi');
+    return text.replace(re, function(m){ return '<mark>' + m + '</mark>'; });
+  }
+
+  function applyFilter(){
+    const q = filterInput.value.trim().toLowerCase();
+
+    volCards.forEach(vol => {
+      clearHighlights(vol);
+
+      const titleEl = vol.querySelector('h3');
+      const links = Array.from(vol.querySelectorAll('a'));
+
+      const volTags = (vol.getAttribute('data-tags') || '').toLowerCase();
+      const volText = (titleEl ? titleEl.textContent : '') + ' ' + volTags;
+
+      let cardHasMatch = false;
+
+      links.forEach(a => {
+        const tagStr = (a.getAttribute('data-tags') || '').toLowerCase();
+        const linkText = a.textContent;
+        const combined = (linkText + ' ' + tagStr).toLowerCase();
+
+        if (!q || combined.indexOf(q) !== -1 || volText.toLowerCase().indexOf(q) !== -1){
+          a.style.display = '';
+          if (q){
+            a.innerHTML = highlightMatches(linkText, q);
+          }
+          cardHasMatch = true;
+        } else {
+          a.style.display = 'none';
+        }
+      });
+
+      if (!q){
+        links.forEach(a => { a.style.display = ''; });
+        vol.style.display = '';
+      } else {
+        if (!cardHasMatch && volText.toLowerCase().indexOf(q) === -1){
+          vol.style.display = 'none';
+        } else {
+          if (titleEl && volText.toLowerCase().indexOf(q) !== -1){
+            titleEl.innerHTML = highlightMatches(titleEl.textContent, q);
+          }
+          vol.style.display = '';
+        }
+      }
+    });
+
+    updateStats();
+  }
+
+  filterInput.addEventListener('input', applyFilter);
+
+  clearBtn.addEventListener('click', function(){
+    filterInput.value = '';
+    volCards.forEach(vol => {
+      vol.innerHTML = originalHTML.get(vol);
+      vol.style.display = '';
+      const links = vol.querySelectorAll('a');
+      links.forEach(a => a.style.display = '');
+    });
+    updateStats();
+    filterInput.focus();
+  });
+
+  updateStats();
+</script>
+</body>
+</html>

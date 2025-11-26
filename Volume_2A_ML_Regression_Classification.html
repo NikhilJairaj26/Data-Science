@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volume 2A: ML Regression & Classification - Interactive Textbook</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .content-wrapper { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+        .sidebar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .sidebar h3 { color: #667eea; margin-bottom: 15px; border-bottom: 2px solid #667eea; padding-bottom: 10px; font-size: 0.95em; }
+        .sidebar ul { list-style: none; }
+        .sidebar li { margin: 8px 0; }
+        .sidebar a { color: #667eea; text-decoration: none; padding: 8px 12px; display: block; border-radius: 5px; transition: all 0.3s; font-size: 0.9em; }
+        .sidebar a:hover { background: #f0f0f0; padding-left: 20px; }
+        .main-content { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .section { margin-bottom: 40px; }
+        .section h2 { color: #667eea; font-size: 2em; margin-bottom: 20px; border-left: 5px solid #667eea; padding-left: 15px; }
+        .section h3 { color: #764ba2; font-size: 1.5em; margin-top: 25px; margin-bottom: 15px; }
+        .context-box { background: linear-gradient(135deg, #e9e7f7 0%, #f3f0ff 100%); border-left: 5px solid #667eea; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .theory-box { background: #f5f5f5; border: 2px solid #764ba2; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .code-block { background: #2d2d2d; color: #f8f8f2; padding: 20px; border-radius: 5px; overflow-x: auto; margin: 20px 0; font-family: 'Courier New', monospace; font-size: 0.9em; line-height: 1.4; }
+        .resources-box { background: #e3f2fd; border-left: 5px solid #2196f3; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .resource-item { background: white; padding: 12px; margin: 10px 0; border-radius: 5px; border-left: 3px solid #2196f3; }
+        .resource-type { display: inline-block; padding: 3px 8px; border-radius: 3px; font-size: 0.8em; font-weight: bold; margin-right: 8px; }
+        .resource-type.video { background: #ffcdd2; color: #c62828; }
+        .resource-type.website { background: #bbdefb; color: #0d47a1; }
+        .resource-type.tutorial { background: #c8e6c9; color: #1b5e20; }
+        .resource-type.documentation { background: #fff9c4; color: #f57f17; }
+        .exercise { background: #fff3e0; border-left: 5px solid #ff9800; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .quiz { background: #e8f5e9; border-left: 5px solid #4caf50; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .challenge { background: #fce4ec; border-left: 5px solid #e91e63; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .difficulty { display: inline-block; padding: 5px 10px; border-radius: 20px; font-size: 0.9em; font-weight: bold; margin: 10px 0; }
+        .difficulty.easy { background: #c8e6c9; color: #2e7d32; }
+        .difficulty.medium { background: #ffe0b2; color: #e65100; }
+        .difficulty.hard { background: #ffccbc; color: #d84315; }
+        .button { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 1em; transition: all 0.3s; margin: 10px 5px 10px 0; }
+        .button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4); }
+        .diagram { background: #f5f5f5; padding: 20px; margin: 20px 0; border: 1px solid #ddd; border-radius: 5px; font-family: monospace; white-space: pre; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        table th { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px; text-align: left; }
+        table td { padding: 12px; border-bottom: 1px solid #ddd; }
+        table tr:hover { background: #f5f5f5; }
+        footer { text-align: center; color: white; margin-top: 40px; padding: 20px; }
+        @media (max-width: 768px) { .content-wrapper { grid-template-columns: 1fr; } .sidebar { position: static; } header h1 { font-size: 1.8em; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 Volume 2A: ML Regression & Classification</h1>
+            <p>Supervised Learning | Regression Models | Classification Algorithms | Model Evaluation</p>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="sidebar">
+                <h3>📖 Contents</h3>
+                <ul>
+                    <li><a href="#intro">Introduction</a></li>
+                    <li><a href="#chapter1">Chapter 1: ML Foundations</a></li>
+                    <li><a href="#section1-1">1.1 ML Workflow</a></li>
+                    <li><a href="#section1-2">1.2 Train/Test Split</a></li>
+                    <li><a href="#section1-3">1.3 Evaluation Metrics</a></li>
+                    <li><a href="#chapter2">Chapter 2: Regression</a></li>
+                    <li><a href="#section2-1">2.1 Linear Regression</a></li>
+                    <li><a href="#section2-2">2.2 Polynomial Regression</a></li>
+                    <li><a href="#section2-3">2.3 Regularization</a></li>
+                    <li><a href="#chapter3">Chapter 3: Classification</a></li>
+                    <li><a href="#section3-1">3.1 Logistic Regression</a></li>
+                    <li><a href="#section3-2">3.2 Decision Trees</a></li>
+                    <li><a href="#section3-3">3.3 Support Vector Machines</a></li>
+                    <li><a href="#resources">Resources</a></li>
+                </ul>
+            </div>
+
+            <div class="main-content">
+
+                <div id="intro" class="section">
+                    <h2>Introduction to Volume 2A</h2>
+                    <div class="context-box">
+                        <strong>🎯 Learning Objectives:</strong>
+                        <ul>
+                            <li>Understand complete ML workflow</li>
+                            <li>Master regression techniques</li>
+                            <li>Learn classification algorithms</li>
+                            <li>Evaluate models properly</li>
+                            <li>Handle overfitting and underfitting</li>
+                            <li>Build production-ready models</li>
+                        </ul>
+                    </div>
+                    <p><strong>Duration:</strong> 6 weeks | <strong>Hours:</strong> 140+ | <strong>Prerequisites:</strong> Volumes 1A-1F (Foundation)</p>
+                </div>
+
+                <div id="chapter1" class="section">
+                    <h2>📚 CHAPTER 1: Machine Learning Foundations</h2>
+
+                    <div id="section1-1">
+                        <h3>1.1 Complete ML Workflow</h3>
+                        <div class="theory-box">
+                            <strong>📌 ML Pipeline:</strong>
+                            <p>Supervised learning: Learn from labeled data to predict unknown values. Split into regression (continuous) and classification (discrete).</p>
+                        </div>
+
+                        <div class="diagram">
+Complete ML Workflow:
+
+1. PROBLEM DEFINITION
+   ├─ Regression or Classification?
+   └─ What are we predicting?
+
+2. DATA COLLECTION & PREPARATION
+   ├─ Load data
+   ├─ Clean & preprocess (Volumes 1C-1F)
+   ├─ Handle missing values
+   └─ Scale features
+
+3. EXPLORATORY DATA ANALYSIS (EDA)
+   ├─ Understand distributions
+   ├─ Find relationships
+   ├─ Detect outliers
+   └─ Select features
+
+4. FEATURE ENGINEERING
+   ├─ Create new features
+   ├─ Select important ones
+   ├─ Reduce dimensionality
+   └─ Handle categorical data
+
+5. TRAIN/TEST SPLIT
+   ├─ 80% training
+   └─ 20% testing
+
+6. MODEL SELECTION
+   ├─ Choose algorithm
+   ├─ Set hyperparameters
+   └─ Train on training data
+
+7. MODEL EVALUATION
+   ├─ Test on test data
+   ├─ Calculate metrics
+   └─ Analyze performance
+
+8. HYPERPARAMETER TUNING
+   ├─ Grid search
+   ├─ Random search
+   └─ Cross-validation
+
+9. FINAL VALIDATION
+   ├─ Test on unseen data
+   └─ Estimate real performance
+
+10. DEPLOYMENT
+    └─ Production ready!
+                        </div>
+
+                        <div class="resources-box">
+                            <h4>📚 Learn More: ML Workflow</h4>
+                            <div class="resource-item">
+                                <span class="resource-type website">Website</span>
+                                <strong>Scikit-Learn User Guide</strong>
+                                <a href="https://scikit-learn.org/stable/user_guide.html" target="_blank">https://scikit-learn.org/stable/user_guide.html</a>
+                            </div>
+                            <div class="resource-item">
+                                <span class="resource-type tutorial">Tutorial</span>
+                                <strong>Andrew Ng's ML Course (Coursera)</strong>
+                                <a href="https://www.coursera.org/learn/machine-learning" target="_blank">https://www.coursera.org/learn/machine-learning</a>
+                            </div>
+                            <div class="resource-item">
+                                <span class="resource-type video">Video</span>
+                                <strong>YouTube: ML Complete Workflow</strong>
+                                <a href="https://www.youtube.com/results?search_query=machine+learning+workflow+tutorial" target="_blank">Search: machine learning workflow tutorial</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="section1-2">
+                        <h3>1.2 Train/Test Split & Cross-Validation</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># Train/Test Split</span>
+<span style="color: #ff79c6;">from</span> sklearn.model_selection <span style="color: #ff79c6;">import</span> train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, 
+    test_size=0.2,        <span style="color: #75715e;"># 80/20 split</span>
+    random_state=42,      <span style="color: #75715e;"># Reproducible</span>
+    stratify=y            <span style="color: #75715e;"># Balance classes</span>
+)
+
+<span style="color: #75715e;"># Cross-Validation (k-fold)</span>
+<span style="color: #ff79c6;">from</span> sklearn.model_selection <span style="color: #ff79c6;">import</span> cross_val_score
+
+scores = cross_val_score(
+    model, X, y,
+    cv=5,                 <span style="color: #75715e;"># 5-fold</span>
+    scoring='accuracy'
+)
+print(f"Mean: {scores.mean():.3f}, Std: {scores.std():.3f}")
+
+<span style="color: #75715e;"># Time series split (for temporal data)</span>
+<span style="color: #ff79c6;">from</span> sklearn.model_selection <span style="color: #ff79c6;">import</span> TimeSeriesSplit
+
+tscv = TimeSeriesSplit(n_splits=5)
+<span style="color: #ff79c6;">for</span> train_idx, test_idx <span style="color: #ff79c6;">in</span> tscv.split(X):
+    X_train, X_test = X[train_idx], X[test_idx]
+    y_train, y_test = y[train_idx], y[test_idx]
+                        </code></div>
+                    </div>
+
+                    <div id="section1-3">
+                        <h3>1.3 Evaluation Metrics: Regression vs Classification</h3>
+
+                        <h4>Regression Metrics</h4>
+                        <div class="code-block"><code><span style="color: #75715e;"># Regression: Continuous predictions</span>
+<span style="color: #ff79c6;">from</span> sklearn.metrics <span style="color: #ff79c6;">import</span> mean_squared_error, r2_score
+
+<span style="color: #75715e;"># Mean Absolute Error (MAE)</span>
+mae = np.mean(np.abs(y_true - y_pred))
+
+<span style="color: #75715e;"># Mean Squared Error (MSE)</span>
+mse = mean_squared_error(y_true, y_pred)
+
+<span style="color: #75715e;"># Root Mean Squared Error (RMSE)</span>
+rmse = np.sqrt(mse)
+
+<span style="color: #75715e;"># R-squared (coefficient of determination)</span>
+r2 = r2_score(y_true, y_pred)  <span style="color: #75715e;"># 1 = perfect, 0 = baseline</span>
+
+<span style="color: #75715e;"># Visualization</span>
+plt.scatter(y_true, y_pred)
+plt.plot([y_true.min(), y_true.max()], 
+         [y_true.min(), y_true.max()], 'r--')
+plt.xlabel('Actual')
+plt.ylabel('Predicted')
+                        </code></div>
+
+                        <h4>Classification Metrics</h4>
+                        <div class="code-block"><code><span style="color: #75715e;"># Classification: Discrete predictions</span>
+<span style="color: #ff79c6;">from</span> sklearn.metrics <span style="color: #ff79c6;">import</span> confusion_matrix, classification_report
+
+<span style="color: #75715e;"># Confusion Matrix</span>
+cm = confusion_matrix(y_true, y_pred)
+<span style="color: #75715e;"># TN  FP</span>
+<span style="color: #75715e;"># FN  TP</span>
+
+<span style="color: #75715e;"># Key Metrics</span>
+accuracy = (TP + TN) / (TP + TN + FP + FN)
+precision = TP / (TP + FP)  <span style="color: #75715e;"># Of positive predictions, how many correct?</span>
+recall = TP / (TP + FN)      <span style="color: #75715e;"># Of actual positives, how many found?</span>
+f1 = 2 * (precision * recall) / (precision + recall)
+
+<span style="color: #75715e;"># Scikit-learn functions</span>
+report = classification_report(y_true, y_pred)
+<span style="color: #ff79c6;">print</span>(report)
+                        </code></div>
+
+                        <div class="quiz">
+                            <h4>🧪 Quiz 1.3: Metrics</h4>
+                            <div class="quiz-question">
+                                <strong>In medical diagnosis, should you optimize for precision or recall?</strong>
+                                <input type="radio" name="q1"> A) Precision (avoid false alarms)<br/>
+                                <input type="radio" name="q1"> B) Recall (catch all positives)<br/>
+                                <input type="radio" name="q1"> C) Accuracy<br/>
+                                <input type="radio" name="q1"> D) F1-score
+                            </div>
+                            <button class="button" onclick="alert('Answer: B) Recall\\nMissing a disease (FN) is worse than false alarm (FP)')">Check</button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="chapter2" class="section">
+                    <h2>📚 CHAPTER 2: Regression Models</h2>
+
+                    <div id="section2-1">
+                        <h3>2.1 Linear Regression</h3>
+
+                        <h4>Theory: y = mx + b</h4>
+                        <div class="code-block"><code><span style="color: #75715e;"># Linear Regression: Simple form</span>
+<span style="color: #ff79c6;">from</span> sklearn.linear_model <span style="color: #ff79c6;">import</span> LinearRegression
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+<span style="color: #75715e;"># Get coefficients</span>
+print(f"Slope: {model.coef_}")
+print(f"Intercept: {model.intercept_}")
+
+<span style="color: #75715e;"># Make predictions</span>
+y_pred = model.predict(X_test)
+
+<span style="color: #75715e;"># Evaluate</span>
+r2 = model.score(X_test, y_test)
+rmse = np.sqrt(mean_squared_error(y_test, y_pred))
+
+<span style="color: #75715e;"># When to use:</span>
+<span style="color: #75715e;"># ✓ Linear relationships</span>
+<span style="color: #75715e;"># ✓ Interpretability important</span>
+<span style="color: #75715e;"># ✗ Non-linear relationships</span>
+                        </code></div>
+                    </div>
+
+                    <div id="section2-2">
+                        <h3>2.2 Polynomial & Advanced Regression</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># Polynomial Regression</span>
+<span style="color: #ff79c6;">from</span> sklearn.preprocessing <span style="color: #ff79c6;">import</span> PolynomialFeatures
+
+poly = PolynomialFeatures(degree=2)
+X_poly = poly.fit_transform(X_train)
+model = LinearRegression()
+model.fit(X_poly, y_train)
+
+<span style="color: #75715e;"># Decision Tree Regression</span>
+<span style="color: #ff79c6;">from</span> sklearn.tree <span style="color: #ff79c6;">import</span> DecisionTreeRegressor
+
+model = DecisionTreeRegressor(max_depth=5)
+model.fit(X_train, y_train)
+
+<span style="color: #75715e;"># Random Forest Regression</span>
+<span style="color: #ff79c6;">from</span> sklearn.ensemble <span style="color: #ff79c6;">import</span> RandomForestRegressor
+
+model = RandomForestRegressor(n_estimators=100)
+model.fit(X_train, y_train)
+                        </code></div>
+                    </div>
+
+                    <div id="section2-3">
+                        <h3>2.3 Regularization: Ridge, Lasso, ElasticNet</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># Regularization: Prevent overfitting</span>
+
+<span style="color: #75715e;"># Ridge (L2): Shrink coefficients</span>
+<span style="color: #ff79c6;">from</span> sklearn.linear_model <span style="color: #ff79c6;">import</span> Ridge
+ridge = Ridge(alpha=1.0)
+ridge.fit(X_train, y_train)
+
+<span style="color: #75715e;"># Lasso (L1): Force some coefficients to zero</span>
+<span style="color: #ff79c6;">from</span> sklearn.linear_model <span style="color: #ff79c6;">import</span> Lasso
+lasso = Lasso(alpha=0.1)
+lasso.fit(X_train, y_train)
+
+<span style="color: #75715e;"># ElasticNet: Combination of Ridge + Lasso</span>
+<span style="color: #ff79c6;">from</span> sklearn.linear_model <span style="color: #ff79c6;">import</span> ElasticNet
+elastic = ElasticNet(alpha=0.1, l1_ratio=0.5)
+elastic.fit(X_train, y_train)
+
+<span style="color: #75715e;"># Find optimal alpha</span>
+<span style="color: #ff79c6;">from</span> sklearn.linear_model <span style="color: #ff79c6;">import</span> RidgeCV
+ridge_cv = RidgeCV(alphas=[0.1, 1.0, 10.0])
+ridge_cv.fit(X_train, y_train)
+print(f"Best alpha: {ridge_cv.alpha_}")
+                        </code></div>
+
+                        <div class="challenge">
+                            <h4>💡 Challenge 2.3.1: Regression Comparison</h4>
+                            <span class="difficulty medium">⭐⭐⭐ Medium | 30 min</span>
+                            <p><strong>Compare models on housing dataset:</strong></p>
+                            <ul>
+                                <li>Linear Regression</li>
+                                <li>Polynomial Regression (degree 2)</li>
+                                <li>Ridge Regression</li>
+                                <li>Random Forest</li>
+                            </ul>
+                            <button class="button" onclick="alert('Compare using RMSE, R-squared, and cross-validation scores')">Get Hint</button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="chapter3" class="section">
+                    <h2>📚 CHAPTER 3: Classification Algorithms</h2>
+
+                    <div id="section3-1">
+                        <h3>3.1 Logistic Regression</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># Logistic Regression (Binary Classification)</span>
+<span style="color: #ff79c6;">from</span> sklearn.linear_model <span style="color: #ff79c6;">import</span> LogisticRegression
+
+model = LogisticRegression()
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+y_proba = model.predict_proba(X_test)  <span style="color: #75715e;"># Probabilities</span>
+
+<span style="color: #75715e;"># Evaluate</span>
+accuracy = model.score(X_test, y_test)
+
+<span style="color: #75715e;"># For multiclass, use OneVsRest or multinomial</span>
+model = LogisticRegression(multi_class='multinomial', solver='lbfgs')
+                        </code></div>
+                    </div>
+
+                    <div id="section3-2">
+                        <h3>3.2 Decision Trees</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># Decision Tree Classifier</span>
+<span style="color: #ff79c6;">from</span> sklearn.tree <span style="color: #ff79c6;">import</span> DecisionTreeClassifier
+<span style="color: #ff79c6;">import</span> matplotlib.pyplot <span style="color: #ff79c6;">as</span> plt
+<span style="color: #ff79c6;">from</span> sklearn <span style="color: #ff79c6;">import</span> tree
+
+model = DecisionTreeClassifier(
+    max_depth=5,
+    min_samples_split=5,
+    min_samples_leaf=2
+)
+model.fit(X_train, y_train)
+
+<span style="color: #75715e;"># Visualize tree</span>
+plt.figure(figsize=(20,10))
+tree.plot_tree(model, filled=True, feature_names=feature_names)
+
+<span style="color: #75715e;"># Feature importance</span>
+importances = model.feature_importances_
+                        </code></div>
+                    </div>
+
+                    <div id="section3-3">
+                        <h3>3.3 Support Vector Machines (SVM)</h3>
+
+                        <div class="code-block"><code><span style="color: #75715e;"># Support Vector Machines</span>
+<span style="color: #ff79c6;">from</span> sklearn.svm <span style="color: #ff79c6;">import</span> SVC
+
+<span style="color: #75715e;"># Linear SVM</span>
+model = SVC(kernel='linear', C=1.0)
+
+<span style="color: #75715e;"># Non-linear SVM (RBF kernel)</span>
+model = SVC(kernel='rbf', gamma='scale', C=1.0)
+
+model.fit(X_train_scaled, y_train)  <span style="color: #75715e;"># MUST scale features!</span>
+
+<span style="color: #75715e;"># Hyperparameters:</span>
+<span style="color: #75715e;"># C: Regularization (smaller C = more regularization)</span>
+<span style="color: #75715e;"># kernel: 'linear', 'rbf', 'polynomial'</span>
+<span style="color: #75715e;"># gamma: kernel coefficient</span>
+
+<span style="color: #75715e;"># Hyperparameter tuning</span>
+<span style="color: #ff79c6;">from</span> sklearn.model_selection <span style="color: #ff79c6;">import</span> GridSearchCV
+
+params = {
+    'C': [0.1, 1, 10],
+    'kernel': ['linear', 'rbf'],
+    'gamma': ['scale', 'auto']
+}
+
+grid = GridSearchCV(SVC(), params, cv=5)
+grid.fit(X_train_scaled, y_train)
+print(f"Best params: {grid.best_params_}")
+                        </code></div>
+
+                        <div class="resources-box">
+                            <h4>📚 Learn More: Classification</h4>
+                            <div class="resource-item">
+                                <span class="resource-type tutorial">Tutorial</span>
+                                <strong>Scikit-Learn Classification Guide</strong>
+                                <a href="https://scikit-learn.org/stable/modules/classification.html" target="_blank">https://scikit-learn.org/stable/modules/classification.html</a>
+                            </div>
+                            <div class="resource-item">
+                                <span class="resource-type video">Video</span>
+                                <strong>YouTube: Classification Algorithms</strong>
+                                <a href="https://www.youtube.com/results?search_query=classification+algorithms+machine+learning" target="_blank">Search: classification algorithms machine learning</a>
+                            </div>
+                            <div class="resource-item">
+                                <span class="resource-type website">Website</span>
+                                <strong>StatQuest: Machine Learning</strong>
+                                <a href="https://www.youtube.com/c/joshstarmer" target="_blank">https://www.youtube.com/c/joshstarmer</a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="resources" class="section">
+                    <h2>📚 Complete Resource Library</h2>
+
+                    <div class="resources-box">
+                        <h3>🌐 Essential Websites</h3>
+
+                        <div class="resource-item">
+                            <span class="resource-type documentation">Documentation</span>
+                            <strong>Scikit-Learn Official Documentation</strong>
+                            <a href="https://scikit-learn.org/stable/" target="_blank">https://scikit-learn.org/stable/</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type website">Website</span>
+                            <strong>Kaggle Learn: Machine Learning</strong>
+                            <a href="https://www.kaggle.com/learn/machine-learning" target="_blank">https://www.kaggle.com/learn/machine-learning</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type tutorial">Tutorial</span>
+                            <strong>Andrew Ng's ML Course</strong>
+                            <a href="https://www.coursera.org/learn/machine-learning" target="_blank">https://www.coursera.org/learn/machine-learning</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type video">Video</span>
+                            <strong>StatQuest: Machine Learning Videos</strong>
+                            <a href="https://www.youtube.com/c/joshstarmer" target="_blank">https://www.youtube.com/c/joshstarmer</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type website">Website</span>
+                            <strong>Fast.ai Practical Deep Learning</strong>
+                            <a href="https://www.fast.ai/" target="_blank">https://www.fast.ai/</a>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="challenge" style="background: linear-gradient(135deg, #e9e7f7 0%, #f3f0ff 100%); border: none;">
+                    <h2 style="color: #764ba2; border-left-color: #764ba2;">🎮 Capstone Project: End-to-End ML Pipeline</h2>
+                    <p><strong>Build complete project:</strong></p>
+                    <ul>
+                        <li>Load & explore real dataset (Kaggle)</li>
+                        <li>Data cleaning & preprocessing</li>
+                        <li>Feature engineering</li>
+                        <li>Build 3+ models (Regression & Classification)</li>
+                        <li>Compare and evaluate</li>
+                        <li>Select best model</li>
+                        <li>Deploy and document</li>
+                    </ul>
+                    <button class="button" onclick="alert('Project: Use any Kaggle dataset, follow complete ML workflow')">Get Started</button>
+                </div>
+
+            </div>
+
+        </div>
+
+        <footer>
+            <p>🤖 Volume 2A: ML Regression & Classification | Interactive Textbook</p>
+            <p>© 2025 | All Rights Reserved</p>
+        </footer>
+    </div>
+</body>
+</html>

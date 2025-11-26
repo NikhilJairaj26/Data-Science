@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volume 1C: Pandas Data Manipulation - Interactive Textbook</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 20px;
+        }
+
+        .sidebar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .sidebar h3 {
+            color: #00f2fe;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #00f2fe;
+            padding-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar li {
+            margin: 8px 0;
+        }
+
+        .sidebar a {
+            color: #00f2fe;
+            text-decoration: none;
+            padding: 8px 12px;
+            display: block;
+            border-radius: 5px;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+
+        .sidebar a:hover {
+            background: #f0f0f0;
+            padding-left: 20px;
+        }
+
+        .main-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            color: #00f2fe;
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-left: 5px solid #00f2fe;
+            padding-left: 15px;
+        }
+
+        .section h3 {
+            color: #4facfe;
+            font-size: 1.5em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .context-box {
+            background: linear-gradient(135deg, #e0f7ff 0%, #f0ffff 100%);
+            border-left: 5px solid #00f2fe;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .theory-box {
+            background: #f5f5f5;
+            border: 2px solid #4facfe;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+
+        .resources-box {
+            background: #e3f2fd;
+            border-left: 5px solid #2196f3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .resource-item {
+            background: white;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 3px solid #2196f3;
+        }
+
+        .resource-type {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .resource-type.video {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+
+        .resource-type.website {
+            background: #bbdefb;
+            color: #0d47a1;
+        }
+
+        .resource-type.tutorial {
+            background: #c8e6c9;
+            color: #1b5e20;
+        }
+
+        .resource-type.documentation {
+            background: #fff9c4;
+            color: #f57f17;
+        }
+
+        .exercise {
+            background: #fff3e0;
+            border-left: 5px solid #ff9800;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .quiz {
+            background: #e8f5e9;
+            border-left: 5px solid #4caf50;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .challenge {
+            background: #fce4ec;
+            border-left: 5px solid #e91e63;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .difficulty {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .difficulty.easy {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .difficulty.medium {
+            background: #ffe0b2;
+            color: #e65100;
+        }
+
+        .difficulty.hard {
+            background: #ffccbc;
+            color: #d84315;
+        }
+
+        .button {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            margin: 10px 5px 10px 0;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .diagram {
+            background: #f5f5f5;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        table th {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table tr:hover {
+            background: #f5f5f5;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Volume 1C: Pandas Data Manipulation</h1>
+            <p>DataFrame Operations | Data Cleaning | Real-World Analysis</p>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="sidebar">
+                <h3>📖 Contents</h3>
+                <ul>
+                    <li><a href="#intro">Introduction</a></li>
+                    <li><a href="#chapter1">Chapter 1: DataFrames</a></li>
+                    <li><a href="#section1-1">1.1 Creating DataFrames</a></li>
+                    <li><a href="#section1-2">1.2 Inspecting Data</a></li>
+                    <li><a href="#section1-3">1.3 Filtering & Selection</a></li>
+                    <li><a href="#chapter2">Chapter 2: Operations</a></li>
+                    <li><a href="#section2-1">2.1 GroupBy & Aggregation</a></li>
+                    <li><a href="#section2-2">2.2 Merging & Joining</a></li>
+                    <li><a href="#section2-3">2.3 Reshaping Data</a></li>
+                    <li><a href="#chapter3">Chapter 3: Cleaning</a></li>
+                    <li><a href="#section3-1">3.1 Handling Missing Data</a></li>
+                    <li><a href="#section3-2">3.2 Data Transformation</a></li>
+                    <li><a href="#resources">Resources</a></li>
+                </ul>
+
+                <h3>📊 Progress</h3>
+                <div style="background: #e0e0e0; height: 10px; border-radius: 10px; margin: 20px 0; overflow: hidden;">
+                    <div style="background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%); height: 100%; width: 0%; transition: width 0.3s;" id="progressFill"></div>
+                </div>
+                <p id="progressText" style="font-size: 0.9em;">0% Complete</p>
+            </div>
+
+            <div class="main-content">
+
+                <div id="intro" class="section">
+                    <h2>Introduction to Volume 1C</h2>
+                    <div class="context-box">
+                        <strong>🎯 Learning Objectives:</strong>
+                        <ul>
+                            <li>Master DataFrame creation and inspection</li>
+                            <li>Perform filtering, sorting, and selection</li>
+                            <li>Use GroupBy for aggregation</li>
+                            <li>Merge and join datasets</li>
+                            <li>Clean and transform data</li>
+                            <li>Handle missing data effectively</li>
+                        </ul>
+                    </div>
+                    <p><strong>Duration:</strong> 3 weeks | <strong>Hours:</strong> 110+ | <strong>Prerequisites:</strong> Volume 1A (Python), basic SQL knowledge helpful</p>
+                </div>
+
+                <!-- CHAPTER 1 -->
+                <div id="chapter1" class="section">
+                    <h2>📚 CHAPTER 1: DataFrames Fundamentals</h2>
+
+                    <div id="section1-1">
+                        <h3>1.1 Creating and Understanding DataFrames</h3>
+
+                        <div class="theory-box">
+                            <strong>📌 What is a DataFrame?</strong>
+                            <p>A DataFrame is a 2D labeled data structure with rows and columns. Think of it as a Python dictionary of Series, or an Excel spreadsheet.</p>
+                        </div>
+
+                        <h4>Creating DataFrames</h4>
+                        <div class="code-block"><code><span style="color: #66d9ef;">import</span> pandas <span style="color: #66d9ef;">as</span> pd
+<span style="color: #66d9ef;">import</span> numpy <span style="color: #66d9ef;">as</span> np
+
+<span style="color: #75715e;"># From dictionary</span>
+data = {
+    <span style="color: #e6db74;">'name'</span>: [<span style="color: #e6db74;">'Alice'</span>, <span style="color: #e6db74;">'Bob'</span>, <span style="color: #e6db74;">'Charlie'</span>],
+    <span style="color: #e6db74;">'age'</span>: [25, 30, 35],
+    <span style="color: #e6db74;">'salary'</span>: [50000, 60000, 75000]
+}
+df = pd.DataFrame(data)
+
+<span style="color: #75715e;"># From CSV</span>
+df = pd.read_csv(<span style="color: #e6db74;">'employees.csv'</span>)
+
+<span style="color: #75715e;"># From SQL</span>
+df = pd.read_sql(<span style="color: #e6db74;">'SELECT * FROM employees'</span>, connection)
+
+<span style="color: #75715e;"># From Excel</span>
+df = pd.read_excel(<span style="color: #e6db74;">'data.xlsx'</span>)
+
+<span style="color: #75715e;"># From list of dictionaries</span>
+data = [
+    {<span style="color: #e6db74;">'name'</span>: <span style="color: #e6db74;">'Alice'</span>, <span style="color: #e6db74;">'age'</span>: 25},
+    {<span style="color: #e6db74;">'name'</span>: <span style="color: #e6db74;">'Bob'</span>, <span style="color: #e6db74;">'age'</span>: 30}
+]
+df = pd.DataFrame(data)
+                        </code></div>
+
+                        <div class="resources-box">
+                            <h4>📚 Learn More: Creating DataFrames</h4>
+                            <div class="resource-item">
+                                <span class="resource-type documentation">Documentation</span>
+                                <strong>Pandas DataFrame Constructor</strong>
+                                <p>Official docs on creating DataFrames</p>
+                                <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html" target="_blank">https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html</a>
+                            </div>
+                            <div class="resource-item">
+                                <span class="resource-type tutorial">Tutorial</span>
+                                <strong>Real Python: Pandas DataFrames</strong>
+                                <p>Comprehensive DataFrame tutorial</p>
+                                <a href="https://realpython.com/pandas-dataframe/" target="_blank">https://realpython.com/pandas-dataframe/</a>
+                            </div>
+                            <div class="resource-item">
+                                <span class="resource-type video">Video</span>
+                                <strong>Data School: Pandas DataFrames</strong>
+                                <p>Clear video explanation of DataFrames</p>
+                                <a href="https://www.youtube.com/results?search_query=pandas+dataframe+tutorial" target="_blank">Search on YouTube</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="section1-2">
+                        <h3>1.2 Inspecting and Understanding Data</h3>
+
+                        <h4>Essential Inspection Methods</h4>
+                        <div class="code-block"><code><span style="color: #75715e;"># View first/last rows</span>
+df.head()           <span style="color: #75715e;"># First 5 rows</span>
+df.tail()           <span style="color: #75715e;"># Last 5 rows</span>
+df.head(10)         <span style="color: #75715e;"># First 10 rows</span>
+
+<span style="color: #75715e;"># Get basic info</span>
+df.info()           <span style="color: #75715e;"># Column types, non-null counts</span>
+df.shape            <span style="color: #75715e;"># (rows, columns) tuple</span>
+df.columns          <span style="color: #75715e;"># Column names</span>
+df.dtypes           <span style="color: #75715e;"># Data type of each column</span>
+
+<span style="color: #75715e;"># Statistical summary</span>
+df.describe()       <span style="color: #75715e;"># Mean, std, min, max, etc.</span>
+df.mean()           <span style="color: #75715e;"># Mean of numeric columns</span>
+df.median()         <span style="color: #75715e;"># Median of numeric columns</span>
+
+<span style="color: #75715e;"># Missing data</span>
+df.isnull()         <span style="color: #75715e;"># Boolean mask of null values</span>
+df.isnull().sum()   <span style="color: #75715e;"># Count of nulls per column</span>
+
+<span style="color: #75715e;"># Display options</span>
+pd.set_option(<span style="color: #e6db74;">'display.max_rows'</span>, 100)
+pd.set_option(<span style="color: #e6db74;">'display.max_columns'</span>, 10)
+                        </code></div>
+
+                        <div class="exercise">
+                            <h4>✏️ Exercise 1.2.1: Data Inspection</h4>
+                            <p><strong>Given:</strong> A CSV file with 1000 employee records</p>
+                            <ol>
+                                <li>Load the CSV and display first 5 rows</li>
+                                <li>Check data types and missing values</li>
+                                <li>Get statistical summary</li>
+                                <li>Identify columns with most missing data</li>
+                            </ol>
+                            <button class="button" onclick="alert('Solution: Load with pd.read_csv(), use .head(), .info(), .describe(), .isnull().sum()')">Show Solution</button>
+                        </div>
+                    </div>
+
+                    <div id="section1-3">
+                        <h3>1.3 Filtering and Selection</h3>
+
+                        <h4>Accessing Data</h4>
+                        <div class="code-block"><code><span style="color: #75715e;"># Select single column</span>
+df[<span style="color: #e6db74;">'name'</span>]              <span style="color: #75715e;"># Returns Series</span>
+df.name                 <span style="color: #75715e;"># Alternative (if no spaces)</span>
+
+<span style="color: #75715e;"># Select multiple columns</span>
+df[[<span style="color: #e6db74;">'name'</span>, <span style="color: #e6db74;">'salary'</span>]]
+
+<span style="color: #75715e;"># Select by position</span>
+df.iloc[0]              <span style="color: #75715e;"># First row</span>
+df.iloc[0, 1]           <span style="color: #75715e;"># First row, second column</span>
+df.iloc[0:3]            <span style="color: #75715e;"># First 3 rows</span>
+
+<span style="color: #75715e;"># Select by label</span>
+df.loc[0]               <span style="color: #75715e;"># Row with index 0</span>
+df.loc[0, <span style="color: #e6db74;">'name'</span>]   <span style="color: #75715e;"># Specific cell</span>
+
+<span style="color: #75715e;"># Boolean filtering</span>
+df[df[<span style="color: #e6db74;">'salary'</span>] > 60000]  <span style="color: #75715e;"># Salary > 60000</span>
+df[df[<span style="color: #e6db74;">'name'</span>].str.startswith(<span style="color: #e6db74;">'A'</span>)]
+df[(df[<span style="color: #e6db74;">'age'</span>] > 25) & (df[<span style="color: #e6db74;">'salary'</span>] > 50000)]
+                        </code></div>
+
+                        <div class="quiz">
+                            <h4>🧪 Quiz 1.3: Filtering</h4>
+                            <div class="quiz-question">
+                                <strong>Q1: How do you get all employees earning more than $70,000?</strong>
+                                <div>
+                                    <input type="radio" name="q1"> A) df.filter(salary > 70000)<br/>
+                                    <input type="radio" name="q1"> B) df[df['salary'] > 70000]<br/>
+                                    <input type="radio" name="q1"> C) df.select(salary > 70000)<br/>
+                                    <input type="radio" name="q1"> D) df.where('salary' > 70000)
+                                </div>
+                            </div>
+                            <button class="button" onclick="alert('Answer: B) df[df[\\'salary\\'] > 70000]')">Check Answer</button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- CHAPTER 2 -->
+                <div id="chapter2" class="section">
+                    <h2>📚 CHAPTER 2: Data Operations & Transformations</h2>
+
+                    <div id="section2-1">
+                        <h3>2.1 GroupBy and Aggregation</h3>
+
+                        <div class="theory-box">
+                            <strong>📌 GroupBy:</strong>
+                            <p>Split data into groups based on one or more columns, apply operations to each group, and combine results.</p>
+                        </div>
+
+                        <h4>GroupBy Examples</h4>
+                        <div class="code-block"><code><span style="color: #75715e;"># Basic groupby</span>
+df.groupby(<span style="color: #e6db74;">'department'</span>)[<span style="color: #e6db74;">'salary'</span>].mean()
+
+<span style="color: #75715e;"># Multiple aggregations</span>
+df.groupby(<span style="color: #e6db74;">'department'</span>).agg({
+    <span style="color: #e6db74;">'salary'</span>: [<span style="color: #e6db74;">'mean'</span>, <span style="color: #e6db74;">'std'</span>],
+    <span style="color: #e6db74;">'age'</span>: [<span style="color: #e6db74;">'min'</span>, <span style="color: #e6db74;">'max'</span>],
+    <span style="color: #e6db74;">'id'</span>: <span style="color: #e6db74;">'count'</span>
+})
+
+<span style="color: #75715e;"># Multiple groupby columns</span>
+df.groupby([<span style="color: #e6db74;">'department'</span>, <span style="color: #e6db74;">'year'</span>])[<span style="color: #e6db74;">'salary'</span>].sum()
+
+<span style="color: #75715e;"># Custom aggregation</span>
+df.groupby(<span style="color: #e6db74;">'department'</span>)[<span style="color: #e6db74;">'salary'</span>].apply(<span style="color: #66d9ef;">lambda</span> x: x.max() - x.min())
+                        </code></div>
+
+                        <div class="challenge">
+                            <h4>💡 Challenge 2.1.1: Sales Analysis</h4>
+                            <span class="difficulty medium">⭐⭐⭐ Medium | 30 min</span>
+                            <p><strong>Task:</strong> Analyze sales data:</p>
+                            <ul>
+                                <li>Total sales by region</li>
+                                <li>Average order value by product</li>
+                                <li>Monthly sales trends</li>
+                            </ul>
+                            <button class="button" onclick="alert('Use groupby() with agg() for multiple aggregations')">Get Hint</button>
+                        </div>
+                    </div>
+
+                    <div id="section2-2">
+                        <h3>2.2 Merging and Joining DataFrames</h3>
+
+                        <h4>Combining DataFrames</h4>
+                        <div class="code-block"><code><span style="color: #75715e;"># INNER JOIN (matching records only)</span>
+merged = pd.merge(df1, df2, on=<span style="color: #e6db74;">'key'</span>, how=<span style="color: #e6db74;">'inner'</span>)
+
+<span style="color: #75715e;"># LEFT JOIN (all from left)</span>
+merged = pd.merge(df1, df2, on=<span style="color: #e6db74;">'key'</span>, how=<span style="color: #e6db74;">'left'</span>)
+
+<span style="color: #75715e;"># FULL OUTER JOIN (all from both)</span>
+merged = pd.merge(df1, df2, on=<span style="color: #e6db74;">'key'</span>, how=<span style="color: #e6db74;">'outer'</span>)
+
+<span style="color: #75715e;"># Merge on different column names</span>
+merged = pd.merge(df1, df2, left_on=<span style="color: #e6db74;">'emp_id'</span>, right_on=<span style="color: #e6db74;">'id'</span>)
+
+<span style="color: #75715e;"># Concatenate (stack) DataFrames</span>
+combined = pd.concat([df1, df2], axis=0)  <span style="color: #75715e;"># Stack rows</span>
+combined = pd.concat([df1, df2], axis=1)  <span style="color: #75715e;"># Stack columns</span>
+
+<span style="color: #75715e;"># Join on index</span>
+joined = df1.join(df2, how=<span style="color: #e6db74;">'left'</span>)
+                        </code></div>
+
+                        <div class="resources-box">
+                            <h4>📚 Learn More: Merging Data</h4>
+                            <div class="resource-item">
+                                <span class="resource-type documentation">Documentation</span>
+                                <strong>Pandas Merge Documentation</strong>
+                                <a href="https://pandas.pydata.org/docs/reference/api/pandas.merge.html" target="_blank">https://pandas.pydata.org/docs/reference/api/pandas.merge.html</a>
+                            </div>
+                            <div class="resource-item">
+                                <span class="resource-type video">Video</span>
+                                <strong>YouTube: Pandas Merge Tutorial</strong>
+                                <a href="https://www.youtube.com/results?search_query=pandas+merge+join+tutorial" target="_blank">Search: pandas merge join tutorial</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="section2-3">
+                        <h3>2.3 Reshaping and Pivoting Data</h3>
+
+                        <h4>Reshaping Techniques</h4>
+                        <div class="code-block"><code><span style="color: #75715e;"># Pivot: Convert from long to wide</span>
+pivoted = df.pivot_table(
+    values=<span style="color: #e6db74;">'salary'</span>,
+    index=<span style="color: #e6db74;">'name'</span>,
+    columns=<span style="color: #e6db74;">'year'</span>,
+    aggfunc=<span style="color: #e6db74;">'mean'</span>
+)
+
+<span style="color: #75715e;"># Melt: Convert from wide to long</span>
+melted = pd.melt(df, id_vars=[<span style="color: #e6db74;">'name'</span>], 
+                 value_vars=[<span style="color: #e6db74;">'2020'</span>, <span style="color: #e6db74;">'2021'</span>],
+                 var_name=<span style="color: #e6db74;">'year'</span>, 
+                 value_name=<span style="color: #e6db74;">'salary'</span>)
+
+<span style="color: #75715e;"># Stack/Unstack</span>
+stacked = df.stack()       <span style="color: #75715e;"># Long format</span>
+unstacked = df.unstack()   <span style="color: #75715e;"># Wide format</span>
+
+<span style="color: #75715e;"># Transpose</span>
+transposed = df.T
+                        </code></div>
+                    </div>
+
+                </div>
+
+                <!-- CHAPTER 3 -->
+                <div id="chapter3" class="section">
+                    <h2>📚 CHAPTER 3: Data Cleaning & Transformation</h2>
+
+                    <div id="section3-1">
+                        <h3>3.1 Handling Missing Data</h3>
+
+                        <h4>Missing Data Strategies</h4>
+                        <div class="code-block"><code><span style="color: #75715e;"># Detect missing</span>
+df.isnull()              <span style="color: #75715e;"># Boolean mask</span>
+df.isnull().sum()        <span style="color: #75715e;"># Count per column</span>
+
+<span style="color: #75715e;"># Drop missing</span>
+df.dropna()              <span style="color: #75715e;"># Remove rows with any NaN</span>
+df.dropna(axis=1)        <span style="color: #75715e;"># Remove columns with NaN</span>
+df.dropna(thresh=5)      <span style="color: #75715e;"># Keep if at least 5 non-null</span>
+
+<span style="color: #75715e;"># Fill missing</span>
+df.fillna(0)             <span style="color: #75715e;"># Fill with 0</span>
+df.fillna(df.mean())     <span style="color: #75715e;"># Fill with mean</span>
+df.fillna(method=<span style="color: #e6db74;">'ffill'</span>)  <span style="color: #75715e;"># Forward fill</span>
+df.fillna(method=<span style="color: #e6db74;">'bfill'</span>)  <span style="color: #75715e;"># Backward fill</span>
+
+<span style="color: #75715e;"># Interpolation</span>
+df.interpolate(method=<span style="color: #e6db74;">'linear'</span>)
+                        </code></div>
+
+                        <div class="exercise">
+                            <h4>✏️ Exercise 3.1.1: Cleaning Data</h4>
+                            <p><strong>Dataset:</strong> Customer data with 15% missing values</p>
+                            <ol>
+                                <li>Identify missing data patterns</li>
+                                <li>Choose appropriate imputation strategy</li>
+                                <li>Compare results before/after cleaning</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div id="section3-2">
+                        <h3>3.2 Data Transformation & Type Conversion</h3>
+
+                        <h4>Transforming Data</h4>
+                        <div class="code-block"><code><span style="color: #75715e;"># Type conversion</span>
+df[<span style="color: #e6db74;">'age'</span>] = df[<span style="color: #e6db74;">'age'</span>].astype(<span style="color: #e6db74;">'int'</span>)
+df[<span style="color: #e6db74;">'date'</span>] = pd.to_datetime(df[<span style="color: #e6db74;">'date'</span>])
+df[<span style="color: #e6db74;">'category'</span>] = df[<span style="color: #e6db74;">'category'</span>].astype(<span style="color: #e6db74;">'category'</span>)
+
+<span style="color: #75715e;"># String operations</span>
+df[<span style="color: #e6db74;">'name'</span>].str.upper()
+df[<span style="color: #e6db74;">'email'</span>].str.contains(<span style="color: #e6db74;">'@gmail'</span>)
+df[<span style="color: #e6db74;">'name'</span>].str.split(<span style="color: #e6db74;">' '</span>)
+
+<span style="color: #75715e;"># Apply custom function</span>
+df[<span style="color: #e6db74;">'age_group'</span>] = df[<span style="color: #e6db74;">'age'</span>].apply(
+    <span style="color: #66d9ef;">lambda</span> x: <span style="color: #e6db74;">'Young'</span> <span style="color: #66d9ef;">if</span> x < 30 <span style="color: #66d9ef;">else</span> <span style="color: #e6db74;">'Old'</span>
+)
+
+<span style="color: #75715e;"># Normalize/Scale</span>
+<span style="color: #66d9ef;">from</span> sklearn.preprocessing <span style="color: #66d9ef;">import</span> StandardScaler
+scaler = StandardScaler()
+df[[<span style="color: #e6db74;">'salary'</span>]] = scaler.fit_transform(df[[<span style="color: #e6db74;">'salary'</span>]])
+                        </code></div>
+                    </div>
+
+                </div>
+
+                <!-- RESOURCES -->
+                <div id="resources" class="section">
+                    <h2>📚 Complete Resource Library</h2>
+
+                    <div class="resources-box">
+                        <h3>🌐 Essential Websites</h3>
+
+                        <div class="resource-item">
+                            <span class="resource-type documentation">Documentation</span>
+                            <strong>Pandas Official Documentation</strong>
+                            <a href="https://pandas.pydata.org/docs/" target="_blank">https://pandas.pydata.org/docs/</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type tutorial">Tutorial</span>
+                            <strong>Real Python - Pandas Tutorials</strong>
+                            <a href="https://realpython.com/learning-paths/pandas-data-science/" target="_blank">https://realpython.com/learning-paths/pandas-data-science/</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type tutorial">Tutorial</span>
+                            <strong>DataCamp - Pandas Fundamentals</strong>
+                            <a href="https://www.datacamp.com/courses/data-manipulation-with-pandas" target="_blank">https://www.datacamp.com/courses/data-manipulation-with-pandas</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type video">Video</span>
+                            <strong>Data School - Pandas Tutorial (YouTube)</strong>
+                            <a href="https://www.youtube.com/results?search_query=pandas+data+school" target="_blank">Search: pandas data school</a>
+                        </div>
+
+                        <div class="resource-item">
+                            <span class="resource-type video">Video</span>
+                            <strong>Corey Schafer - Pandas Tutorials (YouTube)</strong>
+                            <a href="https://www.youtube.com/@CoreySchafer" target="_blank">https://www.youtube.com/@CoreySchafer</a>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- MINI PROJECT -->
+                <div class="challenge" style="background: linear-gradient(135deg, #e0f7ff 0%, #b3e5fc 100%); border: none;">
+                    <h2 style="color: #00838f; border-left-color: #00838f;">🎮 Capstone Project: Sales Data Analysis</h2>
+                    <p><strong>Build a complete analysis pipeline:</strong></p>
+                    <ul>
+                        <li>Load sales data from CSV</li>
+                        <li>Clean and prepare data</li>
+                        <li>Analyze sales by region, product, time</li>
+                        <li>Create summary statistics</li>
+                        <li>Generate actionable insights</li>
+                    </ul>
+                    <button class="button" onclick="alert('Project Guide: Use groupby, merge, and visualization')">Get Started</button>
+                </div>
+
+            </div>
+
+        </div>
+
+        <footer>
+            <p>📊 Volume 1C: Pandas Data Manipulation | Interactive Textbook</p>
+            <p>Complete DataFrame Operations & Data Cleaning</p>
+            <p>© 2025 | All Rights Reserved</p>
+        </footer>
+    </div>
+
+    <script>
+        // Update progress on scroll
+        window.addEventListener('scroll', function() {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercent = (scrollTop / docHeight) * 100;
+            document.getElementById('progressFill').style.width = scrollPercent + '%';
+            document.getElementById('progressText').textContent = Math.round(scrollPercent) + '% Complete';
+        });
+    </script>
+</body>
+</html>
